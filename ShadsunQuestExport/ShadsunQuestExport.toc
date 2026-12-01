@@ -4,9 +4,9 @@
 ## Notes-frFR: Exporte ton personnage (quêtes avec positions QuestieDB, équipement, talents…) pour une IA, et suit ses itinéraires étape par étape. Commande : /shadsun
 ## Author: Shadsun
 ## IconTexture: Interface\AddOns\ShadsunQuestExport\Aurelia
-## Version: 1.7.8
+## Version: 2.0.0
 ## OptionalDeps: QuestieDB, TomTom
-## SavedVariables: ShadsunQuestExportSettings
+## SavedVariables: ShadsunQuestExportSettings, ShadsunQuestExportLibrary
 ## SavedVariablesPerCharacter: ShadsunQuestExportTurnIns, ShadsunQuestExportCharacter
 
 Locale\Locale.lua
@@ -14,6 +14,9 @@ Locale\enUS.lua
 Locale\ZoneNames.lua
 Data.lua
 Diagnostics.lua
+GuideEngine\Json.lua
+GuideEngine\Sha256.lua
+GuideEngine\Store.lua
 Questie.lua
 Travel.lua
 Professions.lua

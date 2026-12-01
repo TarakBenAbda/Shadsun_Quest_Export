@@ -110,7 +110,7 @@ local function build(parent)
         content:SetSize(contentWidth, math.max(10, #routes * ROW_HEIGHT))
         scroll:UpdateScrollChildRect()
         status:SetText(#routes == 0 and T("Aucun guide enregistré. Colle un itinéraire dans l'onglet Itinéraire, puis Démarrer.")
-            or T("%d guide(s) sur %d · clic : choisir · double-clic : reprendre", #routes, addon.Nav.MAX_ROUTES))
+            or T("%d guide(s) · clic : choisir · double-clic : reprendre", #routes))
     end
     panel.render = render
     scroll:SetScript("OnSizeChanged", function(_, width)

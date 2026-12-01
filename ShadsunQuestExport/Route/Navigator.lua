@@ -6,9 +6,15 @@
 --      à défaut, comme repère natif de la carte. Passage à l'étape suivante :
 --      à la main, à l'arrivée (rayon réglable) ou quand la quête liée est
 --      acceptée, terminée ou rendue. L'add-on ne fait aucune action de jeu.
+--      2.0 : aucun plafond de nombre de guides ni purge automatique ; le guide
+--      actif est désigné par sa clé stable (activeGuide), le numéro de ligne
+--      activeRoute n'est plus qu'une copie recalculée pour compatibilité.
+--      Les guides de packs (moteur 2.0) passent par GuideRuntime.
 -- EN : Saved routes per character; one step tracked at a time. Waypoint via
 --      TomTom (arrow) or native map pin. Advances manually, on arrival or on
 --      quest events. The add-on never performs game actions.
+--      2.0: no guide count limit, no purge; active guide referenced by its
+--      stable key; pack guides go through GuideRuntime.
 -- =============================================================================
 
 local _, addon = ...
@@ -16,8 +22,6 @@ local T = addon.T
 local Nav = {}
 addon.Nav = Nav
 
-local MAX_ROUTES = 30
-Nav.MAX_ROUTES = MAX_ROUTES
 local currentUID, nativeSet, armed = nil, false, false
 addon.navMode = "none"
 
@@ -29,10 +33,56 @@ function Nav.Routes()
     return character.routes
 end
 
+-- Recalcule la copie numérique activeRoute depuis la clé stable (lecture par
+-- une 1.x en cas de retour arrière). / Recompute the numeric copy from the key.
+function Nav.SyncActiveIndex()
+    local character = data()
+    local active = character.activeGuide
+    if type(active) == "table" and active.kind == "personal" then
+        local index = addon.Store.PersonalIndex(active.id)
+        character.activeRoute = index
+        if not index then character.activeGuide = nil end
+    elseif active == nil and type(character.activeRoute) == "number" then
+        local route = Nav.Routes()[character.activeRoute]
+        if route then
+            character.activeGuide = {kind = "personal", id = addon.Store.EnsurePersonalId(route)}
+        else
+            character.activeRoute = nil
+        end
+    else
+        character.activeRoute = nil
+    end
+end
+
 function Nav.Active()
-    local routes = Nav.Routes()
-    local index = data().activeRoute
-    return type(index) == "number" and routes[index] or nil, index
+    local character = data()
+    local active = character.activeGuide
+    if type(active) ~= "table" then
+        if type(character.activeRoute) ~= "number" then return nil end
+        Nav.SyncActiveIndex()
+        active = character.activeGuide
+        if type(active) ~= "table" then return nil end
+    end
+    if active.kind == "personal" then
+        local routes = Nav.Routes()
+        local index = character.activeRoute
+        local route = type(index) == "number" and routes[index] or nil
+        if not route or route.id ~= active.id then
+            index, route = addon.Store.PersonalIndex(active.id)
+            character.activeRoute = index
+        end
+        return route, index
+    elseif active.kind == "pack" and addon.GuideRuntime then
+        return addon.GuideRuntime.ActiveRoute(), nil
+    end
+    return nil
+end
+
+function Nav.ActiveKey()
+    local active = data().activeGuide
+    if type(active) ~= "table" then return end
+    if active.kind == "personal" then return addon.Store.PersonalKey(active.id) end
+    if active.kind == "pack" then return addon.Store.PackKey(active.packId, active.guideId) end
 end
 
 function Nav.Step()
@@ -284,40 +334,44 @@ local function announce()
         .. ((step.text and step.text ~= "") and (" · " .. step.text) or ""))
 end
 
+-- Ajouts : en tête de liste, avec un identifiant stable ; aucune limite de
+-- nombre et aucune suppression d'ancien guide. / Additions: no limit, no purge.
+local function insertRoute(route)
+    addon.Store.EnsurePersonalId(route)
+    table.insert(Nav.Routes(), 1, route)
+    Nav.SyncActiveIndex()
+    if addon.Store then addon.Store.Touch(addon.Store.PersonalKey(route.id)) end
+    return route
+end
+
 function Nav.Duplicate(index)
     local source = Nav.Routes()[index]
     if not source then return end
     local copy = addon.Route.Parse(addon.Route.ToText(source, false))
     copy.title = (source.title or T("Sans titre")) .. " " .. T("(copie)")
     copy.current, copy.created = 1, time()
-    table.insert(Nav.Routes(), 1, copy)
-    while #Nav.Routes() > MAX_ROUTES do table.remove(Nav.Routes()) end
-    local active = data().activeRoute
-    if active then data().activeRoute = active + 1 end
+    copy.folderId = source.folderId
+    insertRoute(copy)
+    return copy
 end
 
 -- Ajoute un guide à la bibliothèque sans le démarrer (en tête de liste).
 -- Adds a guide to the library without starting it (at the top).
 function Nav.AddGuide(route, title)
-    local routes = Nav.Routes()
     route.current = 1
     route.created = time()
     route.title = title or route.title or T("Itinéraire du %s", date("%Y-%m-%d %H:%M"))
-    table.insert(routes, 1, route)
-    while #routes > MAX_ROUTES do table.remove(routes) end
-    local active = data().activeRoute
-    if active then data().activeRoute = active + 1 end
+    insertRoute(route)
     return 1
 end
 
 function Nav.Save(route)
-    local routes = Nav.Routes()
     route.current = 1
     route.created = time()
     route.title = route.title or T("Itinéraire du %s", date("%Y-%m-%d %H:%M"))
-    table.insert(routes, 1, route)
-    while #routes > MAX_ROUTES do table.remove(routes) end
-    data().activeRoute = 1
+    insertRoute(route)
+    data().activeGuide = {kind = "personal", id = route.id}
+    Nav.SyncActiveIndex()
     data().routePaused = nil
     local skipped = Nav.SkipDone(route, 1)
     if skipped > 0 then addon.message(T("%d étape(s) déjà faite(s) sautée(s).", skipped)) end
@@ -329,9 +383,12 @@ end
 function Nav.Activate(index)
     local route = Nav.Routes()[index]
     if route then
-        data().activeRoute = index
+        if addon.GuideRuntime then addon.GuideRuntime.Suspend() end
+        data().activeGuide = {kind = "personal", id = addon.Store.EnsurePersonalId(route)}
+        Nav.SyncActiveIndex()
         data().routePaused = nil
         route.finished = nil
+        addon.Store.Touch(addon.Store.PersonalKey(route.id))
         Nav.SkipDone(route)
         Nav.Refresh()
         announce()
@@ -391,19 +448,32 @@ end
 
 -- Arrête le suivi sans effacer l'itinéraire. / Stops tracking, keeps the route.
 function Nav.Stop()
+    if addon.GuideRuntime then addon.GuideRuntime.Suspend() end
+    data().activeGuide = nil
     data().activeRoute = nil
     data().routePaused = nil
     clearPins()
     Nav.Refresh()
 end
 
+-- Suppression demandée par le joueur (la seule qui retire un guide).
+-- Player-requested deletion (the only way a guide is removed).
 function Nav.Delete(index)
     local routes = Nav.Routes()
-    if not routes[index] then return end
+    local route = routes[index]
+    if not route then return end
+    local active = data().activeGuide
     table.remove(routes, index)
-    local active = data().activeRoute
-    if active == index then data().activeRoute = nil
-    elseif active and active > index then data().activeRoute = active - 1 end
+    if type(active) == "table" and active.kind == "personal" and active.id == route.id then
+        data().activeGuide = nil
+    end
+    Nav.SyncActiveIndex()
+    if addon.Store then
+        local key = addon.Store.PersonalKey(route.id or "")
+        addon.Store.SetFavorite(key, false)
+        addon.Store.SetArchived(key, false)
+        addon.Store.Log("delete", route.title or "?")
+    end
     Nav.Refresh()
 end
 

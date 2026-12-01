@@ -9,7 +9,7 @@
 
 local _, addon = ...
 
-addon.SCHEMA = 2
+addon.SCHEMA = 3 -- 3 : identifiants stables des guides (2.0) / stable guide IDs
 
 -- -----------------------------------------------------------------------------
 -- Erreurs interceptées / captured errors (lues par /shadsun diag)
@@ -181,6 +181,11 @@ function addon.initDatabase()
         if type(questID) ~= "number" or type(timestamp) ~= "number" then turnIns[questID] = nil end
     end
     ShadsunQuestExportTurnIns = turnIns
+
+    -- Guides personnels : identifiants stables, guide actif par clé (2.0).
+    -- Migration additive et idempotente ; échec = données inchangées.
+    if addon.Store then addon.Store.MigrateCharacter(data) end
+    if addon.Store then addon.Store.Library() end
 
     data.schema = addon.SCHEMA
     return data

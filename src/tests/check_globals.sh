@@ -4,7 +4,7 @@
 # FR : Syntaxe de chaque fichier et globales écrites ; échoue hors liste blanche.
 # EN : Syntax of each file and written globals; fails outside the allow list.
 ADDON="${1:-$(dirname "$0")/../../ShadsunQuestExport}"
-ALLOW="SLASH_SHADSUNQUESTEXPORT1 ShadsunQuestExportCharacter ShadsunQuestExportTurnIns ShadsunQuestExportSettings ShadsunQuestExport_RouteNext ShadsunQuestExport_RoutePrev ShadsunQuestExport_RouteWindow BINDING_HEADER_SHADSUNQE BINDING_NAME_SHADSUNQE_NEXT BINDING_NAME_SHADSUNQE_PREV BINDING_NAME_SHADSUNQE_WINDOW"
+ALLOW="SLASH_SHADSUNQUESTEXPORT1 ShadsunQuestExportCharacter ShadsunQuestExportTurnIns ShadsunQuestExportSettings ShadsunQuestExportLibrary ShadsunQuestExport_RouteNext ShadsunQuestExport_RoutePrev ShadsunQuestExport_RouteWindow BINDING_HEADER_SHADSUNQE BINDING_NAME_SHADSUNQE_NEXT BINDING_NAME_SHADSUNQE_PREV BINDING_NAME_SHADSUNQE_WINDOW"
 STATUS=0
 for f in $(find "$ADDON" -name "*.lua" | sort); do
   luac5.1 -p "$f" || STATUS=1
