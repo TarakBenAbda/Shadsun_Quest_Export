@@ -31,5 +31,13 @@ src = open(root + "/Route/Tracker.lua", encoding="utf-8").read()
 m = re.search(r'local navLabels = \{(.*?)\}', src, re.S)
 for s in re.findall(r'= "([^"]+)"', m.group(1)): add(s)
 add("Continent indéterminé")
+# Moteur 2.0 : états des étapes, demandes et niveaux d'export IA
+src = open(root + "/GuideEngine/Runtime.lua", encoding="utf-8").read()
+m = re.search(r'local STATE_LABELS = \{(.*?)\}', src, re.S)
+for s in re.findall(r'= "([^"]+)"', m.group(1)): add(s)
+src = open(root + "/AI/ContextBuilder.lua", encoding="utf-8").read()
+for name in ("AI.REQUESTS", "AI.MODES"):
+    m = re.search(re.escape(name) + r' = \{(.*?)\n\}', src, re.S) or re.search(re.escape(name) + r' = \{(.*?)\}\}', src, re.S)
+    for s in re.findall(r'\{"\w+", "([^"]+)"\}', m.group(0)): add(s)
 json.dump(strings, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 print(len(strings))

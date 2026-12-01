@@ -250,6 +250,15 @@ end
 function Import.AnalyzeText(text, opts)
     if type(opts) ~= "table" then opts = nil end
     local items = Import.ParseAll(text, opts)
+    -- Réponse d'IA : explication avant le bloc, ignorée. / AI answer: preamble ignored.
+    if items[1] and items[1].kind == "unknown" and items[1].error and items[1].error.code == "unknown_format" then
+        local at = (text or ""):find("\n#SQE%-[%u%-]+ v%d")
+        if at then
+            local tx = Import.AnalyzeText(text:sub(at + 1), opts)
+            if type(tx) == "table" then tx.preamble = true end
+            return tx
+        end
+    end
     if #items == 0 then return {ok = false, kind = "empty", message = T("Rien à importer : la zone est vide.")} end
     local first = items[1]
     for _, item in ipairs(items) do

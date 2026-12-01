@@ -26,6 +26,10 @@ GuideEngine\Conditions.lua
 GuideEngine\Progress.lua
 GuideEngine\Engine.lua
 GuideEngine\Runtime.lua
+GuideEngine\PatchEngine.lua
+AI\ContextBuilder.lua
+AI\PatchParser.lua
+AI\Validator.lua
 Questie.lua
 Travel.lua
 Professions.lua
@@ -44,6 +48,7 @@ ExportWindow.lua
 Route\RouteWindow.lua
 Route\GuidesTab.lua
 UI\GuideViews.lua
+UI\AIViews.lua
 UI\OptionsWindow.lua
 Route\Tracker.lua
 Route\Target.lua

@@ -253,6 +253,26 @@ function Engine.ComputeStep(view, record, ctx, step, memo, depth)
         return {state = latched.s, reason = latched.r, evidence = latched.e, latched = true, actions = actions}
     end
     local result = {actions = actions}
+    -- Conditions ajoutées par un patch (REQUIRE). / Patch REQUIRE conditions.
+    for _, req in ipairs(step.__requires or {}) do
+        local ok, why = Conditions.Eval(req.condition, ctx)
+        if ok == false then
+            result.state, result.reason, result.dependency = "blocked", T("condition du patch : %s", why or "?"), true
+            return result
+        elseif ok == nil and req.onUnknown ~= "warn" then
+            result.state, result.reason = "unknown", T("condition du patch à vérifier : %s", why or "?")
+            return result
+        end
+    end
+    -- Saut motivé d'un patch (SKIP) : jamais « fait ». / Patch SKIP: never "done".
+    if step.__skip then
+        local ok = true
+        if step.__skip.condition then ok = Conditions.Eval(step.__skip.condition, ctx) end
+        if ok == true then
+            result.state, result.reason = "skipped_manual", T("passée par le patch : %s", step.__skip.reason or "?")
+            return result
+        end
+    end
     if step.eligibility then
         local ok, why = Conditions.Eval(step.eligibility, ctx, {resolveRef = function(ref) return Engine.ResolveRef(view, record, ctx, ref, memo, depth) end})
         if ok == false then result.state, result.reason = "skipped_inapplicable", why or T("non applicable à ce personnage"); return result end

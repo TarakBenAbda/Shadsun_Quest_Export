@@ -34,6 +34,7 @@ local ID_PATTERN = "^[%w][%w%._%-]*$"
 local LOCALE_PATTERN = "^%l%l%u%u$"
 
 Schema.LIMITS = REG.limits
+Schema.ID_PATTERN = ID_PATTERN
 
 local function inList(list, value)
     for _, item in ipairs(list or {}) do if item == value then return true end end
@@ -60,6 +61,7 @@ end
 function Report:warn(path, code, message)
     self.warnings[#self.warnings + 1] = {path = path, code = code, message = message}
 end
+Schema.NewReport = function() return newReport() end
 
 -- -----------------------------------------------------------------------------
 -- Types de paramètres / parameter types

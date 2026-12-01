@@ -108,6 +108,16 @@ function Runtime.DisplayStep(step, position, states)
     return display
 end
 
+-- Texte d'une action pour un guide chargé (export IA). / Action text for a loaded guide.
+function Runtime.TextFor(state, action, step)
+    local saved = active
+    active = state
+    local ok, value = pcall(text, action, step)
+    active = saved
+    if not ok then addon.recordError("TextFor", value); return "" end
+    return value
+end
+
 -- Étape d'affichage pour un guide chargé mais non actif (adaptation, aperçu).
 -- Display step for a loaded, non-active guide (adaptation, preview).
 function Runtime.DisplayStepFor(state, step, position, states)
@@ -220,6 +230,10 @@ function Runtime.Evaluate(advance)
     local selection, info
     if advance then selection, info = Engine.Advance(view, record, ctx)
     else selection = Engine.Select(view, record, ctx, {}) end
+    -- Reprise prévue par un patch (revalidée). / Patch resume (revalidated).
+    if advance and view.resume and #view.resume > 0 and addon.PatchEngine.CheckResume(active, ctx) then
+        selection, info = Engine.Advance(view, record, addon.Conditions.NewContext())
+    end
     active.selection, active.info = selection, info
     local memo = selection.memo
     local index = selection.current or #view.steps
