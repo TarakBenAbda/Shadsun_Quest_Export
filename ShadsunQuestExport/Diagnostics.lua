@@ -56,6 +56,17 @@ function addon.BuildDiagnostic(version)
     local route = addon.Nav.Active()
     lines[#lines + 1] = route and T("Itinéraire actif : %s, étape %d/%d", route.title or "?", route.current or 1, #route.steps)
         or T("Itinéraire actif : aucun")
+    -- Moteur 2.0 : bibliothèque, cache, empreintes. / 2.0 engine status.
+    if addon.Store and addon.Registry then
+        local okCounts, counts = pcall(addon.Store.Counts)
+        local decoded, limit = addon.Registry.CacheInfo()
+        local info = addon.GuideRuntime and addon.GuideRuntime.Info()
+        lines[#lines + 1] = T("Moteur 2.0 : packs %s · guides personnels %s · dossiers %s · packs décodés %d/%d · SHA-256 : %s",
+            okCounts and tostring(counts.packs or "?") or "?", okCounts and tostring(counts.personal or "?") or "?",
+            okCounts and tostring(counts.folders or "?") or "?", decoded, limit, tostring(addon.Sha256.backend))
+        lines[#lines + 1] = info and T("Guide de pack actif : %s/%s (révision %s), étape %d/%d", info.packId, info.guideId,
+            tostring(info.revision), info.current or 0, info.steps or 0) or T("Guide de pack actif : aucun")
+    end
     local last = addon.lastExport
     lines[#lines + 1] = last and T("Dernier export : %s ms | %s caractères | %d section(s) recalculée(s)",
         last.ms and ("%.0f"):format(last.ms) or "?", addon.thousands(last.chars), last.rebuilt)

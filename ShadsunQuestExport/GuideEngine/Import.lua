@@ -198,13 +198,13 @@ function Import.Cancel(id) transactions[id] = nil end
 
 -- Analyse sans rien modifier. Renvoie la transaction (tx.ok, tx.report…).
 -- Analyses without changing anything.
-function Import.AnalyzePack(pack, jsonText)
+function Import.AnalyzePack(pack, jsonText, opts)
     local tx = newTx("pack")
     tx.pack = pack
     local report = Schema.ValidatePack(pack)
     tx.report = report
     if report.ok then
-        tx.hashes = Schema.Hashes(pack)
+        tx.hashes = Schema.Hashes(pack, opts and opts.yield and 65536 or nil)
         if not tx.hashes then report:error("$", "encode_failed", T("Forme canonique impossible à calculer."))
         else Schema.CheckIntegrity(pack, tx.hashes, report) end
     end
@@ -267,7 +267,7 @@ function Import.AnalyzeText(text, opts)
         end
     end
     if first.kind == "pack" then
-        local tx = Import.AnalyzePack(first.value, first.text)
+        local tx = Import.AnalyzePack(first.value, first.text, opts)
         if #items > 1 then tx.extra = #items - 1 end
         return tx
     elseif first.kind == "part" then

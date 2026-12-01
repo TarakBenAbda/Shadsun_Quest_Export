@@ -596,11 +596,12 @@ end
 -- -----------------------------------------------------------------------------
 Schema.TOPOLOGY_OMIT = {texts = true, integrity = true, localizationRevision = true}
 
-function Schema.Hashes(pack)
+-- yieldEvery : rend la main pendant le calcul (analyse découpée). / Chunked hashing.
+function Schema.Hashes(pack, yieldEvery)
     local topology = Json.Encode(pack, Schema.TOPOLOGY_OMIT)
     local texts = Json.Encode(pack.texts or Json.NewObject())
     if not topology or not texts then return nil end
-    local sha = addon.Sha256.Hex
+    local function sha(text) return addon.Sha256.Hex(text, yieldEvery) end
     local hashes = {topology = sha(topology), texts = sha(texts)}
     hashes.content = sha(hashes.topology .. hashes.texts)
     return hashes

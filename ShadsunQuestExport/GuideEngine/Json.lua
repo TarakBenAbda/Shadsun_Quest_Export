@@ -262,12 +262,28 @@ function Json.Decode(text, opts)
     end
     local decoder = setmetatable({s = text, pos = start, stack = {}, count = 0, yield = opts.yield,
         limits = {maxDepth = limits.maxDepth or 64, maxString = limits.maxString or 65536}}, Decoder)
-    local success, result = pcall(function()
+    local function body()
         local value = decoder:value(1)
         decoder:skip()
         if not opts.partial and decoder.pos <= #text then decoder:fail("trailing_data", "texte en trop après le JSON") end
         return value
-    end)
+    end
+    local success, result
+    if opts.yield and coroutine.running() then
+        -- Lua 5.1 ne peut pas rendre la main à travers pcall : le décodage
+        -- tourne dans sa propre coroutine (une erreur y est capturée comme
+        -- par pcall) et chaque pause est relayée à la coroutine appelante.
+        -- Lua 5.1 cannot yield across pcall: decoding runs in its own
+        -- coroutine and each pause is relayed to the calling coroutine.
+        local co = coroutine.create(body)
+        success, result = coroutine.resume(co)
+        while success and coroutine.status(co) ~= "dead" do
+            coroutine.yield()
+            success, result = coroutine.resume(co)
+        end
+    else
+        success, result = pcall(body)
+    end
     if success then return result, decoder.pos end
     if type(result) == "table" and result.json then return nil, result end
     return nil, {code = "internal", message = tostring(result), path = pathString(decoder.stack), position = decoder.pos}
