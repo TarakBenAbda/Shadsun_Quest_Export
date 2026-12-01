@@ -34,6 +34,7 @@ local function createMenu(refreshExport, anchor)
         {T("Tout cocher"), function() refreshExport("all", true, true) end, "Interface\\Icons\\INV_Misc_Note_01"},
         {T("Itinéraire"), function() addon.ShowTab("route") end, W.ActionIcon("go")},
         {T("Guides"), function() addon.ShowTab("guides") end, W.ActionIcon("train")},
+        {T("Importer un pack"), function() addon.ShowGuidesView("import") end, W.ActionIcon("loot")},
         {T("Demander la suite à l'IA"), function() addon.ShowAskAI() end, W.ActionIcon("talk")},
         {T("Consigne pour l'IA"), function() addon.ShowPrompt() end, W.ActionIcon("note")},
         {T("Options"), function() addon.ShowTab("options") end, "Interface\\Icons\\INV_Misc_Gear_01"},

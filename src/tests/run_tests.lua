@@ -329,6 +329,8 @@ findButton("Reprendre"):Click()
 check("Reprendre : guide suivi", select(2, ns.Nav.Active()) == 2)
 panel.selected = 1
 findButton("Supprimer le guide"):Click()
+check("Supprimer le guide : confirmation demandée (2.0), rien de supprimé avant", #ns.Nav.Routes() == count + 1)
+findButton("Confirmer la suppression"):Click()
 check("Supprimer le guide", #ns.Nav.Routes() == count)
 check("2.0 : plus de plafond de 30 guides (aucune purge)", ns.Nav.MAX_ROUTES == nil)
 -- Modifier / ajouter ici

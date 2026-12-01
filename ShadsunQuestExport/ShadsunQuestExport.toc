@@ -43,6 +43,7 @@ UI\MainWindow.lua
 ExportWindow.lua
 Route\RouteWindow.lua
 Route\GuidesTab.lua
+UI\GuideViews.lua
 UI\OptionsWindow.lua
 Route\Tracker.lua
 Route\Target.lua

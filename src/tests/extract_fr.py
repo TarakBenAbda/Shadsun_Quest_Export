@@ -10,6 +10,7 @@ for f in sorted(glob.glob(root + "/**/*.lua", recursive=True)):
     for m in re.finditer(r'\bT\(\s*"((?:[^"\\]|\\.)*)"', src): add(m.group(1))
     for m in re.finditer(r'issue\(step,\s*"\w+",\s*"((?:[^"\\]|\\.)*)"', src): add(m.group(1))
     for m in re.finditer(r'RegisterTab\("\w+",\s*"([^"]+)"', src): add(m.group(1))
+    for m in re.finditer(r'RegisterGuidesView\("\w+",\s*"([^"]+)"', src): add(m.group(1))
 # Catégories, emplacements, stats, actions, groupes du diagnostic
 src = open(root + "/QuestLog.lua", encoding="utf-8").read()
 for m in re.finditer(r'\{"\w+", "([^"]+)", [^,]+, (?:true|false), "([^"]+)"\}', src): add(m.group(1)); add(m.group(2))

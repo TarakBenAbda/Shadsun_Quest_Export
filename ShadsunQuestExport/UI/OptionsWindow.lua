@@ -3,8 +3,10 @@
 -- Auteur : Tarak Ben Abda – novembre 2026
 -- FR : Onglet Options (réglages communs au compte) : langue, repère et
 --      flèche, passage automatique, suivi à l'écran, bouton de ciblage.
+--      2.0 : listes déroulantes pour tous les choix ; stratégie des guides,
+--      fenêtres d'export IA, préférences (solo, donjons, métiers).
 -- EN : Options tab (account-wide): language, waypoint and arrow, auto-advance,
---      on-screen tracker, target button.
+--      on-screen tracker, target button; 2.0 guide strategy and AI export.
 -- =============================================================================
 
 local _, addon = ...
@@ -35,7 +37,7 @@ local function build(parent)
 
     -- Colonne gauche / left column ----------------------------------------------
     section(T("Langue de l'add-on"), left, -8)
-    local language = W.Cycle(parent, {
+    local language = W.Dropdown(parent, {
         {"auto", T("Automatique (langue du jeu)")}, {"fr", "Français"}, {"en", "English"},
     }, function() return addon.settings().language end, function(value) addon.settings().language = value end, 200)
     language:SetPoint("TOPLEFT", left, -28)
@@ -43,7 +45,7 @@ local function build(parent)
     reload:SetPoint("TOPLEFT", left, -56)
 
     section(T("Repère et flèche"), left, -96)
-    local nav = W.Cycle(parent, {
+    local nav = W.Dropdown(parent, {
         {"auto", T("Automatique (TomTom, sinon repère natif)")}, {"tomtom", T("TomTom uniquement")},
         {"native", T("Repère natif de la carte")}, {"none", T("Aucun (coordonnées seules)")},
     }, function() return addon.settings().nav or "auto" end, function(value)
@@ -62,7 +64,7 @@ local function build(parent)
     check(T("À l'arrivée sur le point"),
         T("Étapes « aller » et celles sans quête liée : en arrivant sur le point. Vol, bateau et foyer : en arrivant dans la zone de l'étape."),
         "autoArrive", left, -226, true)
-    local radius = W.Cycle(parent, {{10, "10 m"}, {15, "15 m"}, {25, "25 m"}, {40, "40 m"}},
+    local radius = W.Dropdown(parent, {{10, "10 m"}, {15, "15 m"}, {25, "25 m"}, {40, "40 m"}},
         function() return addon.settings().arriveDistance or 15 end,
         function(value) addon.settings().arriveDistance = value end, 70)
     radius:SetPoint("TOPLEFT", left + 250, -226)
@@ -72,6 +74,39 @@ local function build(parent)
         T("Au démarrage et à chaque étape : les quêtes déjà rendues, acceptées ou terminées sont passées."),
         "skipDone", left, -274, true)
 
+    section(T("Guides (moteur 2.0)"), left, -312)
+    local strategyLabel = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    strategyLabel:SetPoint("TOPLEFT", left, -334)
+    strategyLabel:SetText(T("Stratégie :"))
+    local strategy = W.Dropdown(parent, {{"strict", T("Suivre strictement")}, {"realign", T("Proposer un réalignement")},
+        {"ai", T("Optimisé IA (export à la demande)")}}, function() return addon.settings().guideStrategy or "realign" end,
+        function(value) addon.settings().guideStrategy = value end, 220,
+        T("Strict : aucune proposition. Réalignement : diagnostic local proposé quand tu t'écartes du guide. IA : le réalignement prépare aussi un export pour ton IA."))
+    strategy:SetPoint("LEFT", strategyLabel, "RIGHT", 8, 0)
+    local windowLabel = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    windowLabel:SetPoint("TOPLEFT", left, -360)
+    windowLabel:SetText(T("Export IA rapide :"))
+    local before = W.Dropdown(parent, {{10, T("10 étapes passées")}, {20, T("20 étapes passées")}, {40, T("40 étapes passées")}},
+        function() return addon.settings().aiPrevious or 20 end, function(value) addon.settings().aiPrevious = value end, 130)
+    before:SetPoint("LEFT", windowLabel, "RIGHT", 8, 0)
+    local after = W.Dropdown(parent, {{30, T("30 à venir")}, {60, T("60 à venir")}, {120, T("120 à venir")}},
+        function() return addon.settings().aiUpcoming or 60 end, function(value) addon.settings().aiUpcoming = value end, 100)
+    after:SetPoint("LEFT", before, "RIGHT", 4, 0)
+    local function mode(label, key, y)
+        local box = W.Check(parent, label, 300, T("Préférence lue par les conditions « modeIs » des packs et par le réalignement."), function(checked)
+            local settings = addon.settings()
+            settings.guideModes = type(settings.guideModes) == "table" and settings.guideModes or {}
+            settings.guideModes[key] = checked
+            if addon.GuideRuntime then addon.GuideRuntime.OnEvent("SETTINGS") end
+        end)
+        box:SetPoint("TOPLEFT", left - 4, y)
+        local modes = addon.settings().guideModes
+        box:SetChecked(type(modes) == "table" and modes[key] == true)
+    end
+    mode(T("Je joue en solo"), "solo", -386)
+    mode(T("J'inclus les donjons"), "dungeons", -410)
+    mode(T("J'inclus les métiers"), "professions", -434)
+
     -- Colonne droite / right column -----------------------------------------------
     section(T("Suivi à l'écran"), right, -8)
     check(T("Afficher le cadre de suivi"), nil, "showTracker", right, -28, true, function() addon.UpdateTracker() end)
@@ -80,7 +115,7 @@ local function build(parent)
     local previewLabel = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     previewLabel:SetPoint("TOPLEFT", right, -106)
     previewLabel:SetText(T("Étapes suivantes affichées :"))
-    local preview = W.Cycle(parent, {{0, "0"}, {1, "1"}, {2, "2"}, {3, "3"}},
+    local preview = W.Dropdown(parent, {{0, "0"}, {1, "1"}, {2, "2"}, {3, "3"}},
         function() return addon.settings().previewCount or 2 end,
         function(value) addon.settings().previewCount = value; addon.UpdateTracker() end, 60)
     preview:SetPoint("LEFT", previewLabel, "RIGHT", 8, 0)
@@ -93,7 +128,7 @@ local function build(parent)
     local markerLabel = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     markerLabel:SetPoint("TOPLEFT", right, -220)
     markerLabel:SetText(T("Marqueur posé sur la cible :"))
-    local marker = W.Cycle(parent, addon.MarkerOptions(), function()
+    local marker = W.Dropdown(parent, addon.MarkerOptions(), function()
         local value = addon.settings().targetMarker
         if value == nil then value = 1 end
         return value

@@ -26,6 +26,7 @@ import sqe_pack as S  # noqa: E402
 import build_pack  # noqa: E402
 import import_pack  # noqa: E402
 import prepare_pack  # noqa: E402
+import localize_pack  # noqa: E402
 
 FIXTURE = os.path.join(HERE, "fixtures", "demo_pack.json")
 LUA = shutil.which("lua5.1")
@@ -278,6 +279,38 @@ class Adapters(unittest.TestCase):
         self.assertEqual(len(actions[1]["targets"]), 2)
         self.assertEqual(actions[2]["toMapId"], 1437)
         self.assertNotIn("coords", actions[3])  # zone sans numéro : pas de coordonnées devinées
+
+
+class Localization(unittest.TestCase):
+    def test_extract_apply_check(self):
+        pack = rich_pack()
+        sheet = localize_pack.extract(pack, "enUS")
+        entries = {e["key"]: e for e in sheet["entries"]}
+        self.assertEqual(entries["a"]["target"], "Accept the fictional quest")
+        self.assertEqual(entries["b"]["target"], "")
+        self.assertEqual(entries["n"]["tokens"], ["|cffff0000", "|r"])
+        entries["b"]["target"] = "Kill 3 « test » creatures"
+        entries["n"]["target"] = "Note without colour"  # jetons perdus : refus
+        entries["c"]["target"] = "Turn in the fictional quest"
+        updated, envelope_value, applied, problems = localize_pack.apply(pack, sheet)
+        self.assertEqual(applied, 4)  # 2 existantes + 2 nouvelles
+        self.assertEqual(len(problems), 1)
+        self.assertEqual(S.hashes(updated)["topology"], S.hashes(pack)["topology"])
+        self.assertEqual(updated["texts"]["enUS"]["b"], "Kill 3 « test » creatures")
+        self.assertNotIn("n", envelope_value["texts"])
+        report = localize_pack.check(updated)
+        self.assertIn("enUS : 4/5", report)
+
+    def test_wrong_topology_refused(self):
+        pack = rich_pack()
+        sheet = localize_pack.extract(pack, "enUS")
+        pack["guides"][0]["steps"][0]["actions"][0]["questId"] = 900009
+        with self.assertRaises(SystemExit):
+            localize_pack.apply(pack, sheet)
+
+    def test_fixture_bilingual(self):
+        sheet = localize_pack.extract(load_fixture(), "enUS")
+        self.assertTrue(all(e["target"] for e in sheet["entries"]))
 
 
 if __name__ == "__main__":

@@ -158,8 +158,13 @@ check("Aucune erreur interceptée", errors(ns) == 0, lastError(ns))
 -- Lots suivants : fichiers de tests chargés ici / next lots
 -- =============================================================================
 for _, file in ipairs({"engine_import.lua", "engine_runtime.lua", "engine_ui.lua", "engine_ai.lua", "engine_resync.lua", "engine_perf.lua"}) do
-    local chunk = loadfile(HERE .. file)
-    if chunk then chunk() end
+    local handle = io.open(HERE .. file, "r")
+    if handle then
+        handle:close()
+        local chunk, err = loadfile(HERE .. file)
+        check("Fichier de tests lisible : " .. file, chunk ~= nil, err)
+        if chunk then chunk() end
+    end
 end
 
 os.exit(H.summary() == 0 and 0 or 1)

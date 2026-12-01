@@ -442,6 +442,7 @@ class Report:
         self.counts = {"guides": 0, "steps": 0, "actions": 0, "playable": 0, "partial": 0, "manual": 0,
                        "unsupported": 0, "unverified": 0}
         self.locales, self.coverage, self.missing_texts = [], {}, 0
+        self.used_keys = {}
 
     def error(self, path, code, message):
         self.ok = False
@@ -1046,6 +1047,7 @@ def validate(pack):
         elif isinstance(source, dict) and key not in source:
             r.warn(path, "missing_source_text", "clé absente de la langue source : " + key)
     r.missing_texts = missing
+    r.used_keys = used_keys
     return r
 
 

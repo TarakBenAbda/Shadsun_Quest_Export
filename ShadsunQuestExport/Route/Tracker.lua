@@ -39,6 +39,7 @@ local function layout()
     base = base + math.ceil(tracker.place:GetStringHeight() or 10) + 2
     if tracker.hint:IsShown() then base = base + math.ceil(tracker.hint:GetStringHeight() or 10) + 2 end
     base = base + 34
+    if tracker.engineRow then base = base + 24 end
 
     local lines = tracker.previewLines or {}
     local function previewHeight(count)
@@ -160,6 +161,36 @@ local function create()
     pause:SetPoint("RIGHT", stop, "LEFT", -4, 0)
     tracker.pause = pause
 
+    -- Guides de packs (2.0) : « Fait » (confirmation si une quête n'est pas
+    -- observée terminée) et « Passer » avec un motif choisi dans une liste.
+    -- Pack guides: "Done" (confirmation when needed) and "Skip" with a reason.
+    local done = W.Button(tracker, T("Fait"), function()
+        local route = addon.Nav.Active()
+        if not route or not route.engine then return end
+        local stepId = addon.GuideRuntime.CurrentStepId()
+        local confirmed = tracker.confirmStep ~= nil and tracker.confirmStep == stepId
+        local result = addon.GuideRuntime.Done(confirmed)
+        if result and result.needsConfirm then
+            tracker.confirmStep = stepId
+            addon.message(T("Pas encore observé : %s. Clique de nouveau sur « Fait » pour confirmer.", table.concat(result.reasons, ", ")))
+            addon.UpdateTracker()
+        else
+            tracker.confirmStep = nil
+        end
+    end, 56, {small = true, tooltip = T("Marquer l'étape faite. Si le jeu ne l'observe pas (quête non rendue…), un second clic confirme.")})
+    done:SetPoint("BOTTOMLEFT", 8, 32)
+    tracker.done = done
+    local skip = W.Dropdown(tracker, {{"__none", T("Passer…")}, {"already", T("Déjà faite autrement")},
+        {"notime", T("Pas le temps")}, {"unavailable", T("Indisponible dans le jeu")}, {"other", T("Autre raison")}},
+        function() return "__none" end, function(value)
+            if value == "__none" then return end
+            local labels = {already = T("Déjà faite autrement"), notime = T("Pas le temps"),
+                unavailable = T("Indisponible dans le jeu"), other = T("Autre raison")}
+            addon.GuideRuntime.Skip(labels[value])
+        end, 110, T("Passer l'étape avec un motif : elle n'est pas marquée faite, ce qui en dépend reste bloqué."))
+    skip:SetPoint("LEFT", done, "RIGHT", 4, 0)
+    tracker.skip = skip
+
     W.ResizeGrip(tracker, MIN_WIDTH, 80, MAX_WIDTH, 700, function(width, height)
         addon.characterData().trackerWidth = width
         addon.characterData().trackerHeight = height
@@ -200,10 +231,39 @@ function addon.UpdateTracker(fromTick)
             .. T("Étape %d/%d", route.current or 1, #route.steps) .. " · " .. addon.Route.ActionLabel(step.action))
         tracker.level:SetText(step.level and T("niv. %s", step.level) or "")
         tracker.progress = (route.current or 1) / math.max(1, #route.steps)
-        tracker.text:SetText((step.text and step.text ~= "") and step.text or (route.title or ""))
+        local mainText = (step.text and step.text ~= "") and step.text or (route.title or "")
+        if route.engine then
+            local extra = {}
+            for _, line in ipairs(step.actionLines or {}) do extra[#extra + 1] = line end
+            if step.counters and #(step.actionLines or {}) == 0 then extra[#extra + 1] = T("Progression : %s", step.counters) end
+            if step.blockedReason then extra[#extra + 1] = "|cffffb347" .. T("Pourquoi bloquée : %s", step.blockedReason) .. "|r" end
+            local parallel = route.parallel or {}
+            if #parallel > 0 then
+                extra[#extra + 1] = T("En parallèle :")
+                for index = 1, math.min(4, #parallel) do
+                    local item = parallel[index]
+                    extra[#extra + 1] = ("- %s%s"):format(item.text or "?", item.optional and (" " .. T("(facultatif)")) or "")
+                end
+            end
+            if #extra > 0 then mainText = mainText .. "\n" .. table.concat(extra, "\n") end
+        end
+        tracker.text:SetText(mainText)
+        tracker.engineRow = route.engine and true or nil
+        tracker.done:SetShown(route.engine and true or false)
+        tracker.skip:SetShown(route.engine and true or false)
         -- Aide quand l'étape n'a pas de point précis. / Help when no exact point.
         local hint
-        if target and target.dynamic then
+        if route.engine and route.review then
+            hint = T("Relecture d'une étape précédente : > pour revenir à l'étape en cours.")
+        elseif route.engine and route.loopPending then
+            hint = T("Condition de boucle non vérifiable : « Fait » pour continuer.")
+        elseif route.engine and tracker.confirmStep == step.stepId then
+            hint = T("Clique de nouveau sur « Fait » pour confirmer.")
+        elseif route.engine and step.mapID and not step.x and step.arrivalZone then
+            hint = T("Étape suivante en arrivant dans la zone : %s.", addon.Zones.Name(step.mapID) or "?")
+        elseif route.engine and not step.x then
+            hint = T("Pas de coordonnées : fais l'étape puis « Fait », ou > pour avancer sans valider.")
+        elseif target and target.dynamic then
             hint = T("Flèche : maître de vol le plus proche (%s).", target.name or "?")
         elseif not step.x and step.mapID and (step.action == "fly" or step.action == "boat" or step.action == "hearth" or step.action == "go") then
             hint = T("Étape suivante en arrivant dans la zone : %s.", addon.Zones.Name(step.mapID) or step.zoneName or "?")

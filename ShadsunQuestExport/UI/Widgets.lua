@@ -199,6 +199,246 @@ function W.Cycle(parent, options, getValue, setValue, minWidth)
     return button
 end
 
+-- -----------------------------------------------------------------------------
+-- 2.0 : liste déroulante, liste virtualisée, champ de recherche, sous-onglets.
+-- 2.0: dropdown, virtualised list, search box, segmented sub-tabs.
+-- -----------------------------------------------------------------------------
+local openMenu
+
+local function closeMenu()
+    if openMenu then openMenu:Hide(); openMenu = nil end
+end
+W.CloseMenu = closeMenu
+
+-- Liste déroulante : options = {{valeur, libellé}, …} ou fonction qui les
+-- renvoie. Un clic ouvre la liste sous le bouton ; un choix la ferme.
+-- Dropdown: options list or function; click opens the list below.
+function W.Dropdown(parent, options, getValue, setValue, width, tooltip)
+    local button = W.Button(parent, "", nil, width or 120, {small = true, tooltip = tooltip})
+    button:SetSize(width or 120, 20)
+    local arrow = button:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    arrow:SetPoint("RIGHT", -6, 0)
+    arrow:SetText("v")
+    local label = button:GetFontString()
+    label:ClearAllPoints()
+    label:SetPoint("LEFT", 8, 0)
+    label:SetPoint("RIGHT", -18, 0)
+    label:SetJustifyH("LEFT")
+    label:SetWordWrap(false)
+    local function list() return type(options) == "function" and options() or options end
+    function button:Refresh()
+        local current = getValue()
+        for _, option in ipairs(list()) do
+            if option[1] == current then self:SetText(option[2]); return end
+        end
+        self:SetText(list()[1] and list()[1][2] or "")
+    end
+    local menu = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+    menu:SetFrameStrata("FULLSCREEN_DIALOG")
+    menu:SetBackdrop(W.PANEL_BACKDROP)
+    menu:SetBackdropColor(0.04, 0.05, 0.07, 0.98)
+    menu:SetBackdropBorderColor(W.GOLD[1], W.GOLD[2], W.GOLD[3], 1)
+    menu:EnableMouse(true)
+    menu:Hide()
+    menu.rows = {}
+    button.menu = menu
+    local VISIBLE = 14
+    local function fill(offset)
+        local items = list()
+        menu.offset = math.max(0, math.min(offset or 0, #items - VISIBLE))
+        local shown = math.min(VISIBLE, #items)
+        for index = 1, shown do
+            local row = menu.rows[index]
+            if not row then
+                row = CreateFrame("Button", nil, menu)
+                row:SetHeight(18)
+                local text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+                text:SetPoint("LEFT", 6, 0)
+                text:SetPoint("RIGHT", -6, 0)
+                text:SetJustifyH("LEFT")
+                text:SetWordWrap(false)
+                row:SetFontString(text)
+                local hover = row:CreateTexture(nil, "HIGHLIGHT")
+                hover:SetAllPoints(row)
+                hover:SetColorTexture(W.GOLD[1], W.GOLD[2], W.GOLD[3], 0.18)
+                row:SetScript("OnClick", function(self)
+                    closeMenu()
+                    setValue(self.value)
+                    button:Refresh()
+                end)
+                menu.rows[index] = row
+            end
+            local option = items[index + menu.offset]
+            row.value = option[1]
+            row:SetText((option[1] == getValue() and "> " or "  ") .. option[2])
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", 2, -2 - (index - 1) * 18)
+            row:SetPoint("TOPRIGHT", -2, -2 - (index - 1) * 18)
+            row:Show()
+        end
+        for index = shown + 1, #menu.rows do menu.rows[index]:Hide() end
+        menu:SetSize(math.max(button:GetWidth(), 140), shown * 18 + 4)
+    end
+    menu:EnableMouseWheel(true)
+    menu:SetScript("OnMouseWheel", function(_, delta) fill((menu.offset or 0) - delta) end)
+    button:SetScript("OnClick", function(self)
+        if openMenu == menu then closeMenu(); return end
+        closeMenu()
+        fill(0)
+        menu:ClearAllPoints()
+        menu:SetPoint("TOPLEFT", self, "BOTTOMLEFT", 0, -2)
+        menu:Show()
+        openMenu = menu
+    end)
+    button:SetScript("OnHide", function() if openMenu == menu then closeMenu() end end)
+    button:Refresh()
+    return button
+end
+
+-- Liste virtualisée : un nombre fixe de lignes réutilisées, quel que soit le
+-- nombre d'éléments (jamais des milliers de cadres). / Virtualised list.
+function W.ScrollList(parent, rowHeight, createRow, updateRow)
+    local frame = CreateFrame("Frame", nil, parent)
+    frame.rows, frame.items, frame.offset, frame.rowHeight = {}, {}, 0, rowHeight
+    local slider = CreateFrame("Slider", nil, frame)
+    slider:SetOrientation("VERTICAL")
+    slider:SetWidth(10)
+    slider:SetPoint("TOPRIGHT", 0, 0)
+    slider:SetPoint("BOTTOMRIGHT", 0, 0)
+    slider:SetMinMaxValues(0, 0)
+    slider:SetValueStep(1)
+    slider:SetObeyStepOnDrag(true)
+    slider:SetThumbTexture("Interface\\Buttons\\WHITE8X8")
+    local thumb = slider:GetThumbTexture()
+    if thumb then thumb:SetSize(8, 24); thumb:SetVertexColor(W.GOLD[1], W.GOLD[2], W.GOLD[3]) end
+    local track = slider:CreateTexture(nil, "BACKGROUND")
+    track:SetAllPoints(slider)
+    track:SetColorTexture(1, 1, 1, 0.05)
+    frame.slider = slider
+    local function visibleCount()
+        return math.max(1, math.floor((frame:GetHeight() or rowHeight) / rowHeight))
+    end
+    function frame:Render()
+        local count = visibleCount()
+        local maxOffset = math.max(0, #self.items - count)
+        self.offset = math.max(0, math.min(self.offset, maxOffset))
+        slider:SetMinMaxValues(0, maxOffset)
+        if slider:GetValue() ~= self.offset then self.updating = true; slider:SetValue(self.offset); self.updating = false end
+        slider:SetShown(maxOffset > 0)
+        for index = 1, count do
+            local row = self.rows[index]
+            if not row then
+                row = createRow(self)
+                self.rows[index] = row
+            end
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", 0, -(index - 1) * rowHeight)
+            row:SetPoint("TOPRIGHT", -14, -(index - 1) * rowHeight)
+            row:SetHeight(rowHeight - 2)
+            local item = self.items[index + self.offset]
+            if item then row.item = item; updateRow(row, item, index + self.offset); row:Show()
+            else row.item = nil; row:Hide() end
+        end
+        for index = count + 1, #self.rows do self.rows[index]:Hide() end
+    end
+    function frame:SetItems(items) self.items = items or {}; self:Render() end
+    function frame:ScrollTo(position)
+        local count = visibleCount()
+        if position <= self.offset then self.offset = position - 1
+        elseif position > self.offset + count then self.offset = position - count end
+        self:Render()
+    end
+    slider:SetScript("OnValueChanged", function(_, value)
+        if frame.updating then return end
+        frame.offset = math.floor(value + 0.5)
+        frame:Render()
+    end)
+    frame:EnableMouseWheel(true)
+    frame:SetScript("OnMouseWheel", function(self, delta) self.offset = self.offset - delta * 3; self:Render() end)
+    frame:SetScript("OnSizeChanged", function(self) self:Render() end)
+    return frame
+end
+
+-- Champ de saisie d'une ligne avec texte d'aide. / One-line input with hint.
+function W.Input(parent, width, hint, onChange, onEnter)
+    local box = CreateFrame("EditBox", nil, parent, "BackdropTemplate")
+    box:SetSize(width or 160, 20)
+    box:SetBackdrop(W.PANEL_BACKDROP)
+    box:SetBackdropColor(W.FIELD_BG[1], W.FIELD_BG[2], W.FIELD_BG[3], W.FIELD_BG[4])
+    box:SetBackdropBorderColor(W.BORDER[1], W.BORDER[2], W.BORDER[3], 1)
+    box:SetAutoFocus(false)
+    box:SetFontObject(GameFontHighlightSmall)
+    box:SetTextInsets(6, 6, 0, 0)
+    box:SetMaxLetters(120)
+    local placeholder = box:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    placeholder:SetPoint("LEFT", 6, 0)
+    placeholder:SetText(hint or "")
+    box.placeholder = placeholder
+    box:SetScript("OnTextChanged", function(self)
+        placeholder:SetShown((self:GetText() or "") == "")
+        if onChange then onChange(self:GetText() or "") end
+    end)
+    box:SetScript("OnEnterPressed", function(self) self:ClearFocus(); if onEnter then onEnter(self:GetText() or "") end end)
+    box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    return box
+end
+
+-- Sous-onglets plats (même style que les onglets principaux).
+-- Flat sub-tabs (same style as the main tabs).
+function W.SubTabs(parent, entries, onSelect)
+    local bar = CreateFrame("Frame", nil, parent)
+    bar:SetHeight(22)
+    bar.buttons = {}
+    for index, entry in ipairs(entries) do
+        local button = W.Button(bar, entry[2], function() onSelect(entry[1]) end, 90, {small = true})
+        button.key = entry[1]
+        bar.buttons[index] = button
+    end
+    function bar:Layout(width)
+        local count = #self.buttons
+        local each = math.floor((width or 680) / count)
+        for index, button in ipairs(self.buttons) do
+            button:ClearAllPoints()
+            button:SetPoint("TOPLEFT", (index - 1) * (each - 1), 0)
+            button:SetSize(each, 22)
+        end
+    end
+    function bar:Select(key)
+        for _, button in ipairs(self.buttons) do
+            local on = button.key == key
+            if on then
+                button:SetBackdropColor(W.GOLD[1] * 0.28, W.GOLD[2] * 0.28, W.GOLD[3] * 0.28, 0.95)
+                button:SetBackdropBorderColor(W.GOLD[1], W.GOLD[2], W.GOLD[3], 1)
+                button:LockHighlight()
+            else
+                button:SetBackdropColor(W.FIELD_BG[1], W.FIELD_BG[2], W.FIELD_BG[3], W.FIELD_BG[4])
+                button:SetBackdropBorderColor(W.BORDER[1], W.BORDER[2], W.BORDER[3], 1)
+                button:UnlockHighlight()
+            end
+        end
+    end
+    return bar
+end
+
+-- Zone de texte multiligne défilante (collage, aperçu). / Scrolling text area.
+function W.TextArea(parent, name)
+    local panel = W.Panel(parent)
+    local scroll = CreateFrame("ScrollFrame", name, panel, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", 6, -6)
+    scroll:SetPoint("BOTTOMRIGHT", -26, 6)
+    local box = CreateFrame("EditBox", nil, scroll)
+    box:SetMultiLine(true)
+    box:SetAutoFocus(false)
+    box:SetFontObject(GameFontHighlightSmall)
+    box:SetWidth(600)
+    box:SetMaxLetters(0)
+    box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    scroll:SetScrollChild(box)
+    scroll:SetScript("OnSizeChanged", function(_, width) if width and width > 50 then box:SetWidth(width - 4) end end)
+    panel.box, panel.scroll = box, scroll
+    return panel
+end
+
 -- Poignée de redimensionnement (coin inférieur droit).
 -- Resize grip (bottom-right corner).
 function W.ResizeGrip(frame, minWidth, minHeight, maxWidth, maxHeight, onResized)

@@ -108,6 +108,17 @@ function Runtime.DisplayStep(step, position, states)
     return display
 end
 
+-- Étape d'affichage pour un guide chargé mais non actif (adaptation, aperçu).
+-- Display step for a loaded, non-active guide (adaptation, preview).
+function Runtime.DisplayStepFor(state, step, position, states)
+    local saved = active
+    active = state
+    local ok, display = pcall(Runtime.DisplayStep, step, position, states)
+    active = saved
+    if not ok then addon.recordError("DisplayStepFor", display); return {text = "?", action = "note"} end
+    return display
+end
+
 local function buildRoute()
     local view = active.view
     local steps = {}

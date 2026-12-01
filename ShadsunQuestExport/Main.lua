@@ -37,7 +37,7 @@ function addon.ShowDiagnostic()
 end
 
 local function help()
-    return T("Commandes : /shadsun export · resume · complet · route · guides · suite · suivant · precedent · pause · stop · consigne · reset · options · lang fr|en|auto · diag")
+    return T("Commandes : /shadsun export · resume · complet · route · guides · importer · fait · passer · realigner · ia · patch · suite · suivant · precedent · pause · stop · consigne · reset · options · lang fr|en|auto · diag")
 end
 
 -- Minuscules (y compris « É »), puis « é », « è », « ê » → « e ».
@@ -80,6 +80,29 @@ SlashCmdList.SHADSUNQUESTEXPORT = function(input)
         addon.ToggleOptions()
     elseif command == "guides" then
         addon.ToggleGuides()
+    elseif command == "importer" or command == "import" then
+        addon.ShowGuidesView("import")
+    elseif command == "bibliotheque" or command == "library" then
+        addon.ShowGuidesView("library")
+    elseif command == "fait" or command == "done" then
+        local route = addon.Nav.Active()
+        if route and route.engine then
+            local result = addon.GuideRuntime.Done(argument == "!" or argument == "confirmer" or argument == "confirm")
+            if result and result.needsConfirm then
+                addon.message(T("Pas encore observé : %s. Tape /shadsun fait confirmer pour valider quand même.", table.concat(result.reasons, ", ")))
+            end
+        else
+            addon.Nav.Next()
+        end
+    elseif command == "passer" or command == "skip" then
+        local route = addon.Nav.Active()
+        if route and route.engine then addon.GuideRuntime.Skip(argument ~= "" and argument or T("Autre raison")) end
+    elseif command == "realigner" or command == "realign" then
+        addon.ShowGuidesView("resync")
+    elseif command == "patch" then
+        addon.ShowGuidesView("patches")
+    elseif command == "ia" or command == "ai" then
+        if addon.ShowAIExport then addon.ShowAIExport("whereAmI", "quick") end
     elseif command == "suite" or command == "ask" then
         addon.ShowAskAI()
     elseif command == "lang" or command == "langue" then

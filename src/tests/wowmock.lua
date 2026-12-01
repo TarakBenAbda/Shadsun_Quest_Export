@@ -172,6 +172,9 @@ function Widget:SetText(t)
     self.__text = t
     local fs = rawget(self, "__fontstring")
     if fs then fs.__text = t end
+    -- Comme le client : SetText d'une zone de saisie déclenche OnTextChanged
+    -- (userInput = false). / Like the client: EditBox:SetText fires OnTextChanged.
+    if self.__type == "EditBox" then self:__fire("OnTextChanged", false) end
 end
 function Widget:GetText() return self.__text end
 function Widget:SetJustifyH() end
