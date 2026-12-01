@@ -306,7 +306,7 @@ end
 -- Marque les étapes faites et avance la position au premier pas utile.
 -- Marks done steps and moves to the first useful step.
 function Nav.SkipDone(route, from)
-    if not route or addon.settings().skipDone == false then return 0 end
+    if not route or route.engine or addon.settings().skipDone == false then return 0 end
     local skipped = 0
     for _, step in ipairs(route.steps) do
         local done = Nav.StepDone(step)
@@ -332,6 +332,29 @@ local function announce()
     end
     addon.message(T("Étape %d/%d", route.current or 1, #route.steps) .. " · " .. addon.Route.ActionLabel(step.action)
         .. ((step.text and step.text ~= "") and (" · " .. step.text) or ""))
+end
+
+Nav.Announce = function() announce() end
+
+-- Active un élément de la bibliothèque par sa clé (personnel, partagé, pack).
+-- Activates a library item by key.
+function Nav.ActivateKey(key)
+    local kind, a, b = addon.Store.ParseKey(key)
+    if kind == "personal" then
+        local index = addon.Store.PersonalIndex(a)
+        if index then Nav.Activate(index); return true end
+    elseif kind == "shared" then
+        local id = addon.Store.CopySharedToCharacter(a)
+        local index = id and addon.Store.PersonalIndex(id)
+        if index then
+            addon.message(T("Guide partagé copié dans ce personnage."))
+            Nav.Activate(index)
+            return true
+        end
+    elseif kind == "pack" then
+        return addon.GuideRuntime.Activate(a, b)
+    end
+    return false
 end
 
 -- Ajouts : en tête de liste, avec un identifiant stable ; aucune limite de
@@ -366,6 +389,7 @@ function Nav.AddGuide(route, title)
 end
 
 function Nav.Save(route)
+    if addon.GuideRuntime then addon.GuideRuntime.Suspend() end
     route.current = 1
     route.created = time()
     route.title = route.title or T("Itinéraire du %s", date("%Y-%m-%d %H:%M"))
@@ -397,6 +421,7 @@ end
 
 function Nav.Go(index, silent)
     local route = Nav.Active()
+    if route and route.engine then return addon.GuideRuntime.GoToIndex(index) end
     if not route or #route.steps == 0 then return end
     route.current = math.max(1, math.min(#route.steps, index))
     Nav.Refresh()
@@ -405,6 +430,7 @@ end
 
 function Nav.Next()
     local route = Nav.Active()
+    if route and route.engine then return addon.GuideRuntime.Next() end
     if not route then return end
     -- L'étape quittée est faite ; on saute aussi celles déjà faites ensuite.
     -- The left step is done; already-done following steps are skipped too.
@@ -426,6 +452,7 @@ end
 
 function Nav.Prev()
     local route = Nav.Active()
+    if route and route.engine then return addon.GuideRuntime.Prev() end
     if not route then return end
     local index = math.max(1, (route.current or 1) - 1)
     if route.steps[index] then route.steps[index].done = nil end
@@ -533,6 +560,22 @@ function Nav.Tick()
     local step = Nav.Step()
     if not step or Nav.IsPaused() then return end
     local settings = addon.settings()
+    if step.engine then
+        -- Guide de pack : l'arrivée est transmise au moteur (déplacement seul).
+        if settings.autoArrive ~= false and step.arrivalZone and step.mapID then
+            if not inStepZone(step) then addon.zoneArmed = true
+            elseif addon.zoneArmed then addon.zoneArmed = false; addon.GuideRuntime.OnArrival("zone", step); return end
+        end
+        local distance = Nav.Distance()
+        addon.lastDistance = distance
+        if distance and settings.autoArrive ~= false and step.arrivalPoint then
+            local radius = step.radiusYards or settings.arriveDistance or 15
+            if distance > radius * 1.5 then armed = true end
+            if armed and distance <= radius then armed = false; addon.GuideRuntime.OnArrival("point", step); return end
+        end
+        if addon.UpdateTracker then addon.UpdateTracker(true) end
+        return
+    end
     -- Passage à l'arrivée dans la zone (vol, bateau, foyer, aller sans point).
     -- Armé seulement après avoir été hors de la zone.
     if settings.autoArrive ~= false and zoneApplies(step) then
@@ -579,6 +622,8 @@ local function questMatches(step, ...)
 end
 
 function Nav.OnQuestEvent(event, ...)
+    local route = Nav.Active()
+    if route and route.engine then return addon.GuideRuntime.OnEvent(event) end
     if addon.settings().autoQuest == false or Nav.IsPaused() then return end
     local step = Nav.Step()
     if not step then return end
@@ -604,6 +649,17 @@ function addon.appendRoute(lines)
         return
     end
     lines[#lines + 1] = T("Titre : %s | Étape actuelle : %d/%d", route.title or "?", route.current or 1, #route.steps)
+    if route.engine then
+        -- Guide de pack : étape actuelle et suivantes (l'export v2 donne tout).
+        lines[#lines + 1] = T("Pack : %s · guide %s · révision %s", route.packId or "?", route.guideId or "?", route.revision or "?")
+        local from, to = route.current or 1, math.min(#route.steps, (route.current or 1) + 15)
+        for index = from, to do
+            local step = route.steps[index]
+            addon.cite(step.mapID)
+            lines[#lines + 1] = addon.Route.StepToText(step, index) .. (step.stateLabel and (" | " .. step.stateLabel) or "")
+        end
+        return
+    end
     for _, step in ipairs(route.steps) do addon.cite(step.mapID) end
     lines[#lines + 1] = addon.Route.ToText(route, true)
 end

@@ -164,11 +164,13 @@ local handlers = {
     end,
     TAXIMAP_OPENED = function()
         addon.flightOpened()
+        addon.GuideRuntime.OnEvent("TAXIMAP_OPENED")
         addon.ClearExportCache()
     end,
     TAXIMAP_CLOSED = function() addon.flightClosed() end,
     ZONE_CHANGED_NEW_AREA = function()
         addon.Nav.OnZoneChanged()
+        addon.GuideRuntime.OnEvent("ZONE_CHANGED_NEW_AREA")
         addon.UpdateTracker()
     end,
     PLAYER_REGEN_DISABLED = function() addon.UpdateTracker() end,
@@ -176,6 +178,13 @@ local handlers = {
         addon.OnCombatEnded()
         addon.UpdateTracker()
     end,
+    -- Moteur 2.0 : réévaluation regroupée du seul guide actif.
+    BAG_UPDATE_DELAYED = function() addon.GuideRuntime.OnEvent("BAG_UPDATE_DELAYED") end,
+    PLAYER_LEVEL_UP = function() addon.GuideRuntime.OnEvent("PLAYER_LEVEL_UP") end,
+    SKILL_LINES_CHANGED = function() addon.GuideRuntime.OnEvent("SKILL_LINES_CHANGED") end,
+    LEARNED_SPELL_IN_TAB = function() addon.GuideRuntime.OnEvent("LEARNED_SPELL_IN_TAB") end,
+    HEARTHSTONE_BOUND = function() addon.GuideRuntime.OnEvent("HEARTHSTONE_BOUND") end,
+    UPDATE_FACTION = function() addon.GuideRuntime.OnEvent("UPDATE_FACTION") end,
     TRADE_SKILL_SHOW = refreshCooking,
     TRADE_SKILL_UPDATE = refreshCooking,
     TRADE_SKILL_LIST_UPDATE = refreshCooking,

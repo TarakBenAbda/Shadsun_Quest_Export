@@ -174,6 +174,14 @@ function Q.Quest(questID)
     }
 end
 
+-- Nom d'un PNJ par identifiant (langue du client de QuestieDB), ou nil.
+-- NPC name by ID (QuestieDB client language), or nil.
+function Q.NpcName(npcID)
+    if not Q.Available() then return nil end
+    local npcs = rawget(_G, "NpcDB")
+    return npcs and addon.text(addon.read(npcs.name, npcID)) or nil
+end
+
 function Q.ClearCache()
     for key in pairs(pointCache) do pointCache[key] = nil end
 end

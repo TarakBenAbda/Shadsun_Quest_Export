@@ -22,6 +22,10 @@ GuideEngine\Texts.lua
 GuideEngine\Store.lua
 GuideEngine\Registry.lua
 GuideEngine\Import.lua
+GuideEngine\Conditions.lua
+GuideEngine\Progress.lua
+GuideEngine\Engine.lua
+GuideEngine\Runtime.lua
 Questie.lua
 Travel.lua
 Professions.lua
