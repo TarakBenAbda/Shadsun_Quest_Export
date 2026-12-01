@@ -1,0 +1,38 @@
+## Interface: 16001
+## Title: Shadsun Quest Export
+## Notes: Exports your character (quests with QuestieDB positions, gear, talents...) for an AI assistant, and follows its routes step by step. Command: /shadsun
+## Notes-frFR: Exporte ton personnage (quêtes avec positions QuestieDB, équipement, talents…) pour une IA, et suit ses itinéraires étape par étape. Commande : /shadsun
+## Author: Shadsun
+## IconTexture: Interface\AddOns\ShadsunQuestExport\Aurelia
+## Version: 1.7.8
+## OptionalDeps: QuestieDB, TomTom
+## SavedVariables: ShadsunQuestExportSettings
+## SavedVariablesPerCharacter: ShadsunQuestExportTurnIns, ShadsunQuestExportCharacter
+
+Locale\Locale.lua
+Locale\enUS.lua
+Locale\ZoneNames.lua
+Data.lua
+Diagnostics.lua
+Questie.lua
+Travel.lua
+Professions.lua
+Equipment.lua
+InterfaceData.lua
+Talents.lua
+QuestHistory.lua
+Route\Zones.lua
+Route\Parser.lua
+Route\Navigator.lua
+Route\Prompt.lua
+QuestLog.lua
+UI\Widgets.lua
+UI\MainWindow.lua
+ExportWindow.lua
+Route\RouteWindow.lua
+Route\GuidesTab.lua
+UI\OptionsWindow.lua
+Route\Tracker.lua
+Route\Target.lua
+Minimap.lua
+Main.lua

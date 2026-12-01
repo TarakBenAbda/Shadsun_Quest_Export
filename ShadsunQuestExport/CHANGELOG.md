@@ -1,0 +1,145 @@
+# Journal des modifications — Shadsun Quest Export
+
+## 1.7.8 — novembre 2026
+- Plusieurs cibles : un bouton « Cibler » par nom, les uns sous les autres sous le cadre de suivi (4 au plus), au lieu d'un seul bouton qui passait d'un nom à l'autre. Chaque bouton cible son propre PNJ ou monstre et pose son propre marqueur (le marqueur choisi, puis les suivants : étoile, cercle, losange, triangle) ; l'icône du marqueur est affichée sur le bouton.
+- Raccourcis clavier pour les cibles 2, 3 et 4 (Échap > Options > Raccourcis > Shadsun Quest Export), en plus de la première.
+
+## 1.7.7 — novembre 2026
+- Même style que Gold Lens et Photo Mode : onglets plats de même largeur sur toute la fenêtre, onglet actif doré avec texte blanc et repère doré, trait doré sous la barre d'onglets ; les icônes des onglets sont gardées. Boutons « Taille » (-, +, 100 %) en boutons rouges du jeu, aux mêmes dimensions.
+- Plusieurs cibles sur une étape (« cible: A, B, C », ou monstres de l'objectif via QuestieDB) : chaque clic sur « Cibler » vise le nom suivant, avec un marqueur différent (le marqueur choisi, puis les suivants : étoile, cercle, losange, triangle…). Le bouton affiche « Cibler (2/3) : nom » et l'icône du marqueur. En combat, il garde son nom ; il passe au suivant après le combat.
+- Consigne pour l'IA : citer tous les monstres différents d'une étape dans cible:, du plus important au moins important.
+
+## 1.7.6 — novembre 2026
+- Marqueur de cible : le passage par /click (1.7.5) n'avait aucun effet en jeu. La macro du bouton « Cibler » utilise maintenant la commande du jeu /tm : « /tm 0 » puis « /tm n », seulement si une cible a été trouvée. Le marqueur reste posé si on clique deux fois. Toujours aucune action protégée appelée par le code de l'add-on.
+- L'infobulle de « Cibler » s'affiche sous le bouton : elle ne cache plus le cadre de suivi.
+
+## 1.7.5 — novembre 2026
+- Correction : « Cibler » provoquait le message « ShadsunQuestExport a été bloqué à cause d'une action qui n'est utilisable que par l'IU de Blizzard ». Sur WoW Forever, poser un marqueur (SetRaidTarget) est une action protégée ; l'add-on l'appelait depuis son propre code après le clic. Le marqueur est maintenant posé par le clic du joueur lui-même, comme le ciblage (macro sécurisée : /cleartarget, /targetexact, puis /click d'un bouton de marqueur sécurisé seulement si une cible a été trouvée).
+- Avec un marqueur actif, l'ancienne cible est effacée avant de chercher le PNJ : elle n'est jamais marquée par erreur. Avec « Aucun », le bouton cible seulement, comme avant.
+- Test ajouté : aucun appel direct à une fonction protégée dans le code de l'add-on.
+
+## 1.7.4 — novembre 2026
+- Onglet Export : tous les boutons du bas sur une seule rangée (Actualiser, Demander la suite à l'IA, Consigne pour l'IA, Diagnostic, puis Sélectionner pour copier à droite). « Retour à l'export » prend la place d'« Actualiser » quand une consigne ou un diagnostic est affiché. La zone de texte gagne une ligne.
+- La largeur minimale de la fenêtre s'adapte à la longueur réelle des boutons : la rangée ne se coupe jamais.
+
+## 1.7.3 — novembre 2026
+- Titre du guide : la consigne pour l'IA rend la ligne titre: obligatoire, sous la forme « Zone - but (niv. min-max) ». Ce titre devient automatiquement le nom proposé dans « Enregistrer comme guide » et dans l'onglet Guides.
+- Si l'IA oublie le titre, l'add-on en crée un à partir de la zone principale et des niveaux de l'itinéraire (au lieu de la date).
+
+## 1.7.2 — novembre 2026
+- Boutons « Taille » en haut de la fenêtre, comme Gold Lens : « - » et « + » (pas de 10 %, de 60 à 150 %), « 100 % » remet la taille normale, les dimensions d'origine et recentre la fenêtre. Réglage mémorisé pour le compte.
+- La fenêtre ne peut plus dépasser l'écran : une taille enregistrée trop grande est ramenée dans l'écran à l'ouverture, et le redimensionnement est borné à l'écran.
+- Commande de secours /shadsun reset : fenêtre et cadre de suivi remis à leur taille et à leur place d'origine.
+- Onglet Itinéraire : « Enregistrer comme guide » ajoute l'itinéraire collé à l'onglet Guides, sous le nom choisi, sans le démarrer ; le guide en cours reste suivi. À lancer plus tard avec « Reprendre ».
+
+## 1.7.1 — novembre 2026
+- Cadre de suivi redimensionnable dans les deux sens : agrandi vers le bas, il affiche davantage d'étapes suivantes (10 au plus) ; il ne descend jamais sous la hauteur de son texte.
+- Bouton « Pause » (et /shadsun pause) : la flèche de TomTom revient à ce qu'elle suivait avant (Questie ou ton repère) ; l'itinéraire garde sa position ; « Reprendre » remet la flèche sur l'étape. « Arrêter » rend aussi la flèche à son repère précédent.
+- « Cibler » pose un marqueur sur la cible (étoile par défaut, au choix dans Options, ou aucun), seulement si c'est bien le PNJ ou le monstre de l'étape, sans retirer un marqueur déjà posé.
+
+## 1.7.0 — novembre 2026
+
+### Interface
+- Une seule fenêtre à onglets : Export, Itinéraire, Guides, Options (redimensionnable, position et taille enregistrées). La consigne, le diagnostic et les textes à copier s'affichent dans l'onglet Export avec « Retour à l'export ».
+- Icônes d'action livrées avec l'add-on (dossier Media) : elles s'affichent sur tous les clients, y compris le bateau.
+
+### Guides
+- Onglet Guides : bibliothèque de 30 guides par personnage, avec avancement et date ; Reprendre, Voir les étapes, Renommer, Dupliquer, Copier le guide (texte v1), Arrêter le suivi, Supprimer.
+
+### Itinéraire
+- Les étapes déjà faites (quête rendue, déjà acceptée ou objectifs terminés) sont sautées au démarrage et en cours de route (option).
+- Cadre de suivi : aperçu des étapes suivantes (0 à 3).
+- « Demander la suite à l'IA » : consigne + export + état de l'itinéraire, sélectionnés et prêts à copier.
+- « Modifier » : la ligne de l'étape au format v1, modifiable puis relue ; « Ajouter ici » : étape « aller » à ta position.
+- Son discret et message à chaque étape (option).
+- Masquer le cadre de suivi en combat ou en donjon (options).
+- Toutes les étapes du guide sur la carte du monde, sans flèche (option, TomTom).
+
+### Ciblage
+- Bouton « Cibler » sous le cadre de suivi et raccourci clavier : bouton sécurisé que tu cliques (macro /targetexact). Noms : nouveau champ `cible:` du format, sinon QuestieDB (donneur, destinataire, créatures de l'objectif). Mis à jour hors combat seulement (règle du jeu).
+
+## 1.6.0 — novembre 2026
+
+### Corrections (retours en jeu)
+- Itinéraire collé : WoW double le caractère « | » dans une zone de saisie (« || ») ; les lignes étaient mal découpées (action vide, zone = action, un avertissement par étape). Le texte est maintenant rétabli avant la lecture.
+- Symboles que la police du jeu n'affiche pas (→, ≈, ≥, ✓, emoji…) remplacés (», ~, >=, [x]) ou retirés ; plus de carrés.
+
+### Flèche et navigation
+- La flèche TomTom suit l'itinéraire en priorité : si Questie ou un autre add-on la redirige, elle revient sur l'étape actuelle (option dans Options).
+- Vol sans coordonnées : la flèche pointe le maître de vol amical le plus proche (QuestieDB) et se met à jour au changement de zone.
+- Vol, bateau, pierre de foyer : passage automatique en arrivant dans la zone de destination.
+- Le cadre de suivi explique quoi faire quand l'étape n'a pas de point précis.
+
+### Interface (style Shadsun Gold Lens)
+- Fenêtres sombres à bord doré, portrait d'Aurelia, titre et filets dorés, boutons plats avec icônes.
+- Fenêtre Itinéraire et fenêtre d'export redimensionnables (poignée en bas à droite, taille enregistrée).
+- Étapes affichées en entier, sur plusieurs lignes, avec l'icône de l'action ; bouton « Aller à l'étape ».
+- Cadre de suivi : icône, barre de progression, texte complet (la hauteur suit le texte), largeur réglable.
+- Collage : toute la zone est cliquable, bouton « Coller » qui la prépare, analyse automatique dès que l'itinéraire est collé (un add-on ne peut pas lire le presse-papiers : il faut toujours appuyer sur Ctrl+V).
+- Menu de la minicarte avec icônes.
+
+### Consigne pour l'IA
+- Vol, bateau et foyer : zone de destination, sans coordonnées ; pas de flèches ni d'emoji.
+
+## 1.5.0 — novembre 2026
+
+### Itinéraire (nouveau)
+- Fenêtre Itinéraire : coller la réponse d'une IA (bloc `#SQE-ITINERAIRE v1` … `#FIN`, ou `#SQE-ROUTE v1` … `#END` en anglais), analyser, vérifier chaque étape (erreurs, avertissements, détail au survol), réordonner, supprimer, démarrer.
+- Repli pour les simples listes de commandes `/way`.
+- Suivi d'une seule étape à la fois : repère TomTom (la flèche vise l'étape actuelle, pas le point le plus proche) ou repère natif de la carte.
+- Passage automatique à l'étape suivante : à l'arrivée (10, 15, 25 ou 40 m) ou selon la quête liée (acceptée, objectifs terminés, rendue).
+- Cadre de suivi à l'écran, déplaçable : étape, zone, coordonnées, distance, source « à vérifier ».
+- Raccourcis clavier : étape suivante, étape précédente, fenêtre Itinéraire.
+- Jusqu'à 10 itinéraires enregistrés par personnage, repris après `/reload`.
+- Nouvelle catégorie d'export « Itinéraire en cours », au format v1 avec l'état de chaque étape.
+- Bouton et commande « Consigne pour l'IA » : texte à coller avant une question (ChatGPT, Claude…).
+
+### QuestieDB
+- Si QuestieDB est installé : niveau de chaque quête active, destinataire et objectifs avec carte et coordonnées Forever.
+- Une étape d'itinéraire sans coordonnées qui cite une quête est complétée par QuestieDB ; un écart important avec QuestieDB est signalé.
+
+### Langues
+- Interface et export en français et en anglais : détection automatique (client français → français, sinon anglais), choix manuel dans Options ou `/shadsun lang fr|en|auto`, bouton « Appliquer (recharger) ».
+- Noms de zones reconnus dans les deux langues (le numéro de carte reste la clé).
+- En fin d'export, référentiel des cartes citées : numéro → nom français / anglais.
+
+### Corrections (export réel)
+- Trousseau : le conteneur -1 de Forever (« Trousseau de clés ») est de nouveau exporté ; la banque reste exclue.
+- Objectifs : les codes de grammaire `|4singulier:pluriel;` sont résolus.
+- Royaume vide : repli sur `GetNormalizedRealmName`.
+- Pourcentages arrondis à 2 décimales.
+- Dégâts de l'arme lus malgré les espaces insécables de l'infobulle.
+
+### Divers
+- En-tête de contexte pour l'IA (Forever ≠ Classic / Retail, coordonnées, numéros de carte).
+- Fenêtre Options (langue, repère, passage automatique, cadre de suivi).
+- Diagnostic : langue, QuestieDB, TomTom, repère actuel, itinéraire actif.
+
+## 1.4.0 — novembre 2026
+
+### Corrections
+- Sacs portés : la banque (conteneur -1) n'apparaît plus dans l'inventaire porté ; le trousseau est reconnu (-2).
+- Démarrage : repli sur `GetAddOnMetadata` si `C_AddOns` est absent (la commande et la minicarte ne peuvent plus disparaître).
+- Métiers : tous les métiers appris sont relevés (alchimie, couture, dépeçage…), plus seulement cuisine, pêche, minage, herboristerie et secourisme.
+- Points de vol : un relevé corrompu ne fait plus échouer la section.
+- `/shadsun RÉSUMÉ` (majuscules accentuées) est reconnu.
+
+### Ajouts
+- `/shadsun diag` et bouton Diagnostic : version du client, langue, API présentes ou absentes, erreurs interceptées, durée du dernier export.
+- Replis sur les API classiques : talents par onglets, recettes de cuisine (`GetTradeSkill*`), réputations (`GetFactionInfo`), liste des add-ons.
+- Raccourcis : libellé localisé de la commande en plus du nom interne.
+- SavedVariables : schéma 2, validation et réparation au chargement.
+
+### Interface
+- Fenêtre déplaçable, position enregistrée par personnage.
+- Boutons dont la largeur suit le texte : aucun libellé ne dépasse.
+- Libellés des catégories cliquables, tronqués proprement, avec une infobulle qui décrit le contenu.
+- Ligne d'état : catégories, lignes, caractères et estimation du nombre de jetons.
+- Minicarte : clic gauche ouvre ou ferme la fenêtre, clic droit ouvre le menu (largeur ajustée).
+
+### Performances
+- Sections mises en cache 20 s : cocher une case ne recalcule que la nouvelle section ; Actualiser recalcule tout.
+- Relevé de cuisine regroupé (une fois par demi-seconde au plus).
+
+## 1.3.3
+- Version auditée.

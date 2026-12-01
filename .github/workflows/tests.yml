@@ -1,0 +1,30 @@
+# =============================================================================
+# Shadsun Quest Export — tests à chaque modification / tests on every push
+# Auteur : Tarak Ben Abda – novembre 2026
+# FR : client simulé (Lua 5.1), globales, traductions. Ce n'est pas le jeu.
+# EN : simulated client (Lua 5.1), globals, translations. Not the game.
+# =============================================================================
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests hors jeu
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils de test
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q lua5.1
+      - name: Add-on (client simulé), globales, traductions
+        working-directory: src/tests
+        run: |
+          lua5.1 run_tests.lua | tee resultats_bruts.txt
+          sh check_globals.sh
+          python3 check_traductions.py

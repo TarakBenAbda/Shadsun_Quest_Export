@@ -1,0 +1,258 @@
+-- =============================================================================
+-- Shadsun Quest Export — Route/Tracker.lua
+-- Auteur : Tarak Ben Abda – novembre 2026
+-- FR : Cadre de suivi déplaçable et redimensionnable (largeur) : icône de
+--      l'action, étape et niveau, barre de progression, texte complet avec
+--      retour à la ligne (la hauteur suit le texte), zone, coordonnées,
+--      distance, repère utilisé, aide quand l'étape n'a pas de point, puis
+--      Précédente, Suivante, Liste et Arrêter. Une minuterie (0,5 s) mesure
+--      la distance et la zone pour le passage automatique.
+-- EN : Movable, width-resizable tracker with icon, progress bar, full
+--      wrapped text and a 0.5 s ticker for auto-advance.
+-- =============================================================================
+
+local _, addon = ...
+local T, W = addon.T, addon.W
+local tracker
+
+local navLabels = {tomtom = "TomTom", native = "repère natif", none = "sans repère", paused = "en pause"}
+local MIN_WIDTH, MAX_WIDTH = 260, 640
+
+-- Hauteur : au moins celle du texte ; si tu agrandis le cadre vers le bas,
+-- l'espace gagné affiche davantage d'étapes suivantes (10 au plus).
+-- Height: at least the text's; extra height shows more upcoming steps.
+local MAX_PREVIEW = 10
+
+local function layout()
+    if not tracker then return end
+    local width = tracker:GetWidth()
+    local inner = width - 20
+    tracker.text:SetWidth(inner)
+    tracker.place:SetWidth(inner)
+    tracker.hint:SetWidth(inner)
+    tracker.preview:SetWidth(inner)
+    tracker.bar:SetWidth(math.max(1, inner * (tracker.progress or 0)))
+    if tracker.isSizing then return end -- pendant le glissement : la souris décide
+
+    local base = 10 + 22 + 8
+    base = base + math.ceil(tracker.text:GetStringHeight() or 12) + 4
+    base = base + math.ceil(tracker.place:GetStringHeight() or 10) + 2
+    if tracker.hint:IsShown() then base = base + math.ceil(tracker.hint:GetStringHeight() or 10) + 2 end
+    base = base + 34
+
+    local lines = tracker.previewLines or {}
+    local function previewHeight(count)
+        if count <= 0 then
+            tracker.preview:SetText("")
+            return 0
+        end
+        local shown = {}
+        for index = 1, count do shown[index] = lines[index] end
+        tracker.preview:SetText(T("Ensuite :") .. "\n" .. table.concat(shown, "\n"))
+        return math.ceil(tracker.preview:GetStringHeight() or 10) + 4
+    end
+    local userHeight = addon.characterData().trackerHeight
+    local count = math.min(#lines, addon.settings().previewCount or 2)
+    local height = base + previewHeight(count)
+    while type(userHeight) == "number" and count < math.min(#lines, MAX_PREVIEW) do
+        local taller = base + previewHeight(count + 1)
+        if taller > userHeight then
+            previewHeight(count)
+            break
+        end
+        count, height = count + 1, taller
+    end
+    tracker.preview:SetShown(count > 0)
+    tracker:SetHeight(math.max(height, type(userHeight) == "number" and userHeight or 0))
+    if addon.PlaceTargetButton then addon.PlaceTargetButton() end
+end
+
+function addon.TrackerFrame() return tracker end
+
+local function create()
+    tracker = CreateFrame("Frame", "ShadsunQuestExportTracker", UIParent, "BackdropTemplate")
+    local savedWidth = addon.characterData().trackerWidth
+    tracker:SetSize(type(savedWidth) == "number" and savedWidth or 340, 110)
+    tracker:SetFrameStrata("MEDIUM")
+    tracker:SetClampedToScreen(true)
+    tracker:SetMovable(true)
+    tracker:EnableMouse(true)
+    tracker:RegisterForDrag("LeftButton")
+    tracker:SetBackdrop(W.BACKDROP)
+    tracker:SetBackdropColor(0.05, 0.06, 0.08, 0.88)
+    tracker:SetBackdropBorderColor(0.72, 0.58, 0.32, 0.9)
+    tracker:SetScript("OnDragStart", tracker.StartMoving)
+    tracker:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        local point, _, relativePoint, x, y = self:GetPoint()
+        if point then addon.characterData().trackerPoint = {point, relativePoint, x, y} end
+        if addon.PlaceTargetButton then addon.PlaceTargetButton() end
+    end)
+    local saved = addon.characterData().trackerPoint
+    if type(saved) == "table" and type(saved[1]) == "string" and type(saved[3]) == "number" then
+        tracker:SetPoint(saved[1], UIParent, saved[2], saved[3], saved[4])
+    else
+        tracker:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -260, -220)
+    end
+
+    local icon = tracker:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(22, 22)
+    icon:SetPoint("TOPLEFT", 10, -10)
+    tracker.icon = icon
+    local title = tracker:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    title:SetPoint("LEFT", icon, "RIGHT", 6, 0)
+    title:SetPoint("RIGHT", -60, 0)
+    title:SetJustifyH("LEFT")
+    title:SetWordWrap(false)
+    tracker.title = title
+    local level = tracker:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    level:SetPoint("TOPRIGHT", -12, -16)
+    tracker.level = level
+
+    -- Barre de progression dorée / gold progress bar
+    local track = tracker:CreateTexture(nil, "ARTWORK")
+    track:SetHeight(3)
+    track:SetPoint("TOPLEFT", 10, -36)
+    track:SetPoint("TOPRIGHT", -10, -36)
+    track:SetColorTexture(1, 1, 1, 0.08)
+    local bar = tracker:CreateTexture(nil, "OVERLAY")
+    bar:SetHeight(3)
+    bar:SetPoint("TOPLEFT", track, "TOPLEFT")
+    bar:SetColorTexture(W.GOLD[1], W.GOLD[2], W.GOLD[3], 0.9)
+    tracker.bar = bar
+
+    local text = tracker:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    text:SetPoint("TOPLEFT", 10, -44)
+    text:SetJustifyH("LEFT")
+    text:SetWordWrap(true)
+    tracker.text = text
+    local place = tracker:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    place:SetPoint("TOPLEFT", text, "BOTTOMLEFT", 0, -4)
+    place:SetJustifyH("LEFT")
+    place:SetWordWrap(true)
+    tracker.place = place
+    local hint = tracker:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    hint:SetPoint("TOPLEFT", place, "BOTTOMLEFT", 0, -2)
+    hint:SetJustifyH("LEFT")
+    hint:SetWordWrap(true)
+    tracker.hint = hint
+    -- Aperçu des étapes suivantes / next steps preview
+    local preview = tracker:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    preview:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", 0, -4)
+    preview:SetJustifyH("LEFT")
+    preview:SetWordWrap(true)
+    tracker.preview = preview
+
+    local previous = W.Button(tracker, "<", function() addon.Nav.Prev() end, 30, {small = true})
+    previous:SetPoint("BOTTOMLEFT", 8, 8)
+    local nextButton = W.Button(tracker, ">", function() addon.Nav.Next() end, 30, {small = true})
+    nextButton:SetPoint("LEFT", previous, "RIGHT", 4, 0)
+    local list = W.Button(tracker, T("Liste"), function() addon.ToggleRouteWindow() end, 56, {small = true})
+    list:SetPoint("LEFT", nextButton, "RIGHT", 4, 0)
+    local stop = W.Button(tracker, T("Arrêter"), function() addon.Nav.Stop() end, 60, {small = true})
+    stop:SetPoint("BOTTOMRIGHT", -22, 8)
+    -- Pause : la flèche de TomTom revient à ce qu'elle suivait avant (Questie…),
+    -- l'itinéraire et sa position sont gardés. / Pause: TomTom's arrow returns
+    -- to what it followed before; the route and its position are kept.
+    local pause = W.Button(tracker, T("Reprendre"), function()
+        if addon.Nav.IsPaused() then addon.Nav.Resume() else addon.Nav.Pause() end
+    end, 60, {small = true, tooltip = T("Pause : la flèche revient à Questie ou à ton repère précédent ; l'itinéraire reste là où tu en es.")})
+    pause:SetPoint("RIGHT", stop, "LEFT", -4, 0)
+    tracker.pause = pause
+
+    W.ResizeGrip(tracker, MIN_WIDTH, 80, MAX_WIDTH, 700, function(width, height)
+        addon.characterData().trackerWidth = width
+        addon.characterData().trackerHeight = height
+        layout()
+    end)
+    tracker:SetScript("OnSizeChanged", function() layout() end)
+end
+
+-- fromTick : seule la ligne de lieu change. / Only the place line changes.
+-- Masquage en combat ou en donjon (options). / Hidden in combat or instances.
+local function hiddenByContext()
+    local settings = addon.settings()
+    if settings.hideInCombat and addon.read(InCombatLockdown) then return true end
+    if settings.hideInInstance then
+        local inInstance = addon.read(IsInInstance)
+        if inInstance then return true end
+    end
+    return false
+end
+
+function addon.UpdateTracker(fromTick)
+    local step, route = addon.Nav.Step()
+    local show = step and addon.settings().showTracker ~= false and not hiddenByContext()
+    if not show then
+        if tracker then tracker:Hide() end
+        if addon.UpdateTarget and not fromTick then addon.UpdateTarget() end
+        return
+    end
+    if not tracker then create() end
+    local target = addon.currentTarget
+    if not fromTick then
+        tracker.icon:SetTexture(W.ActionIcon(step.action))
+        local paused = addon.Nav.IsPaused()
+        W.SetButtonText(tracker.pause, paused and T("Reprendre") or T("Pause"), 60)
+        tracker.pause.height = 20
+        tracker.pause:SetHeight(20)
+        tracker.title:SetText((paused and ("|cffffb347" .. T("En pause") .. "|r · ") or "")
+            .. T("Étape %d/%d", route.current or 1, #route.steps) .. " · " .. addon.Route.ActionLabel(step.action))
+        tracker.level:SetText(step.level and T("niv. %s", step.level) or "")
+        tracker.progress = (route.current or 1) / math.max(1, #route.steps)
+        tracker.text:SetText((step.text and step.text ~= "") and step.text or (route.title or ""))
+        -- Aide quand l'étape n'a pas de point précis. / Help when no exact point.
+        local hint
+        if target and target.dynamic then
+            hint = T("Flèche : maître de vol le plus proche (%s).", target.name or "?")
+        elseif not step.x and step.mapID and (step.action == "fly" or step.action == "boat" or step.action == "hearth" or step.action == "go") then
+            hint = T("Étape suivante en arrivant dans la zone : %s.", addon.Zones.Name(step.mapID) or step.zoneName or "?")
+        elseif not step.x then
+            hint = T("Pas de coordonnées pour cette étape : passe à la suivante avec >.")
+        end
+        tracker.hint:SetText(hint or "")
+        tracker.hint:SetShown(hint ~= nil)
+        tracker.preview:ClearAllPoints()
+        tracker.preview:SetPoint("TOPLEFT", hint and tracker.hint or tracker.place, "BOTTOMLEFT", 0, -4)
+        -- Étapes suivantes (non faites) : le nombre affiché est décidé par layout().
+        -- Next (not done) steps: how many are shown is decided by layout().
+        local lines = {}
+        local index = (route.current or 1) + 1
+        while #lines < MAX_PREVIEW and route.steps[index] do
+            local nextStep = route.steps[index]
+            if not nextStep.done then
+                lines[#lines + 1] = ("%d. %s%s"):format(index, addon.Route.ActionLabel(nextStep.action),
+                    (nextStep.text and nextStep.text ~= "") and (" · " .. nextStep.text) or "")
+            end
+            index = index + 1
+        end
+        tracker.previewLines = lines
+    end
+    local parts = {}
+    if step.mapID then parts[#parts + 1] = (addon.Zones.Name(step.mapID) or step.zoneName or "") end
+    if target then parts[#parts + 1] = addon.decimal(target.x) .. " " .. addon.decimal(target.y) end
+    if addon.lastDistance and target then
+        parts[#parts + 1] = ("%d %s"):format(addon.lastDistance, addon.Lang() == "en" and "yd" or "m")
+    end
+    if target then parts[#parts + 1] = T(navLabels[addon.navMode] or "sans repère") end
+    if step.source == "web" or step.source == "estimate" then
+        parts[#parts + 1] = "|cffffb347" .. T("à vérifier") .. "|r"
+    end
+    tracker.place:SetText(table.concat(parts, " · "))
+    tracker:Show()
+    layout()
+end
+
+-- Minuterie indépendante du cadre. / Ticker independent of the frame.
+local ticker = CreateFrame("Frame")
+local elapsedTotal = 0
+ticker:SetScript("OnUpdate", function(_, elapsed)
+    elapsedTotal = elapsedTotal + (elapsed or 0)
+    if elapsedTotal < 0.5 then return end
+    elapsedTotal = 0
+    if addon.Nav.Step() then
+        local ok, err = pcall(addon.Nav.Tick)
+        if not ok then addon.recordError("Itinéraire", err) end
+    end
+end)
+addon.routeTicker = ticker

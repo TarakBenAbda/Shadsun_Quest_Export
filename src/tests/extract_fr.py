@@ -1,0 +1,34 @@
+# Relève les textes à traduire : T("...") + libellés passés par variable.
+import re, glob, sys, json
+root = sys.argv[1]
+strings = []
+def add(s):
+    if s not in strings: strings.append(s)
+for f in sorted(glob.glob(root + "/**/*.lua", recursive=True)):
+    if "Locale/" in f: continue
+    src = open(f, encoding="utf-8").read()
+    for m in re.finditer(r'\bT\(\s*"((?:[^"\\]|\\.)*)"', src): add(m.group(1))
+    for m in re.finditer(r'issue\(step,\s*"\w+",\s*"((?:[^"\\]|\\.)*)"', src): add(m.group(1))
+    for m in re.finditer(r'RegisterTab\("\w+",\s*"([^"]+)"', src): add(m.group(1))
+# Catégories, emplacements, stats, actions, groupes du diagnostic
+src = open(root + "/QuestLog.lua", encoding="utf-8").read()
+for m in re.finditer(r'\{"\w+", "([^"]+)", [^,]+, (?:true|false), "([^"]+)"\}', src): add(m.group(1)); add(m.group(2))
+src = open(root + "/Equipment.lua", encoding="utf-8").read()
+m = re.search(r'local slots = \{(.*?)\}', src, re.S)
+for s in re.findall(r'"([^"]+)"', m.group(1)): add(s)
+for s in re.findall(r'\{"([^"]+\(%\))"', src): add(s)
+for s in re.findall(r'\{"(Agilité|Intelligence|Esprit|Armure)"', src): add(s)
+add("Buffs actifs"); add("Effets négatifs")
+src = open(root + "/Route/Parser.lua", encoding="utf-8").read()
+m = re.search(r'R.actionLabels = \{(.*?)\}', src, re.S)
+for s in re.findall(r'= "([^"]+)"', m.group(1)): add(s)
+src = open(root + "/Diagnostics.lua", encoding="utf-8").read()
+for s in re.findall(r'\{"([^"]+)", "C_|\{"([^"]+)", "Get', src):
+    for x in s:
+        if x: add(x)
+src = open(root + "/Route/Tracker.lua", encoding="utf-8").read()
+m = re.search(r'local navLabels = \{(.*?)\}', src, re.S)
+for s in re.findall(r'= "([^"]+)"', m.group(1)): add(s)
+add("Continent indéterminé")
+json.dump(strings, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+print(len(strings))

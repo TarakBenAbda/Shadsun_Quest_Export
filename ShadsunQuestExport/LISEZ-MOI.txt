@@ -1,0 +1,75 @@
+SHADSUN QUEST EXPORT 1.7.8
+Créé par Shadsun
+World of Warcraft: Forever 1.60.1 (interface 16001)
+
+INSTALLATION
+1. Quitte WoW. Décompresse le ZIP et remplace le dossier ShadsunQuestExport
+   dans World of Warcraft/_forever_/Interface/AddOns.
+2. Garde le dossier WTF pour conserver l'historique et les relevés existants.
+3. Relance WoW. La bannière indique v1.7.3. Tape /shadsun pour l'aide.
+Facultatif : QuestieDB (positions des quêtes) et TomTom (flèche).
+
+FENÊTRE
+Une seule fenêtre à onglets : Export, Itinéraire, Guides, Options. Elle se
+déplace par son titre et se redimensionne par le coin inférieur droit.
+
+MINICARTE
+Clic gauche : ouvrir ou fermer l'export. Clic droit : menu (export, copie,
+Résumé, tout cocher, Itinéraire, consigne pour l'IA, Options, diagnostic).
+Glisser : déplacer l'icône.
+
+EXPORT
+- Coche les catégories ; survole-en une pour voir son contenu.
+- Avec QuestieDB : niveau, destinataire et objectifs de chaque quête active,
+  avec carte et coordonnées.
+- En fin d'export : les cartes citées, en français et en anglais.
+- « Consigne pour l'IA » : texte à coller avant ta question et ton export.
+- Sélectionner pour copier, puis Ctrl+C.
+
+ITINÉRAIRE
+1. Demande un parcours à l'IA (avec la consigne ou la skill Claude).
+2. Ouvre Itinéraire, clique sur Coller (ou dans la zone), puis Ctrl+V :
+   l'analyse se lance toute seule. La fenêtre se redimensionne par le coin
+   inférieur droit.
+3. Vérifie les étapes : [!] rouge = erreur, orange = avertissement ; survole
+   une étape pour le détail. Monter, Descendre, Supprimer l'étape si besoin.
+4. Démarrer l'itinéraire. Une seule étape est suivie à la fois (TomTom ou
+   repère natif). Le cadre de suivi montre l'étape, la distance et les
+   coordonnées « à vérifier ».
+5. Étape suivante : bouton >, raccourci clavier, /shadsun suivant, ou
+   automatiquement (arrivée sur place, quête acceptée, terminée ou rendue ;
+   vol, bateau et foyer : arrivée dans la zone de destination).
+6. La flèche TomTom suit l'itinéraire en priorité sur Questie (Options).
+   Pour un vol sans coordonnées, elle pointe le maître de vol le plus proche.
+7. Bouton « Cibler » sous le cadre de suivi (ou raccourci) : cible le PNJ ou
+   le monstre de l'étape quand tu cliques et pose un marqueur (Options).
+   Mis à jour hors combat.
+9. Pause : la flèche revient à Questie ou à ton repère précédent ; Reprendre
+   la remet sur l'étape. Le cadre de suivi s'agrandit dans les deux sens.
+8. Les étapes déjà faites sont sautées ; « Ensuite : » montre les suivantes.
+
+GUIDES
+Onglet Guides : tes itinéraires enregistrés (30 par personnage), avec leur
+avancement. Reprendre, Voir les étapes, Renommer, Dupliquer, Copier le
+guide, Supprimer. Double-clic sur un guide pour le reprendre.
+
+DEMANDER LA SUITE À L'IA
+Bouton dans Export et Itinéraire, ou /shadsun suite : la consigne, ton
+export et l'état du guide sont sélectionnés ; Ctrl+C, colle dans ton IA.
+Raccourcis : Échap > Options > Raccourcis > Shadsun Quest Export.
+
+COMMANDES
+/shadsun export · resume · complet · route · suivant · precedent · stop
+/shadsun consigne · options · lang fr|en|auto · diag
+
+LANGUE
+Automatique selon la langue du jeu, ou au choix dans Options (puis
+« Appliquer (recharger) ») ou avec /shadsun lang.
+
+CRÉDITS
+Positions des quêtes : QuestieDB (équipe Questie, GPL-3.0), lue en jeu par
+son API publique, sans copie. Noms de zones anglais / français générés à
+partir de QuestieDB et des traductions de Questie (GPL-3.0).
+
+Les données restent locales. Relis les macros et les autres catégories
+sélectionnées avant de partager un export.

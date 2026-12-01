@@ -1,0 +1,17 @@
+<Bindings>
+	<!-- Shadsun Quest Export — raccourcis de l'itinéraire / route key bindings -->
+	<!-- Auteur : Tarak Ben Abda – novembre 2026 -->
+	<Binding name="SHADSUNQE_NEXT" header="SHADSUNQE" category="ADDONS">
+		ShadsunQuestExport_RouteNext()
+	</Binding>
+	<Binding name="SHADSUNQE_PREV" category="ADDONS">
+		ShadsunQuestExport_RoutePrev()
+	</Binding>
+	<Binding name="SHADSUNQE_WINDOW" category="ADDONS">
+		ShadsunQuestExport_RouteWindow()
+	</Binding>
+	<Binding name="CLICK ShadsunQuestExportTargetButton:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK ShadsunQuestExportTargetButton2:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK ShadsunQuestExportTargetButton3:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK ShadsunQuestExportTargetButton4:LeftButton" category="ADDONS"/>
+</Bindings>

@@ -1,0 +1,8 @@
+# Fichiers générés / generated files
+__pycache__/
+*.pyc
+resultats_bruts.txt
+sortie/
+# Système
+Thumbs.db
+.DS_Store

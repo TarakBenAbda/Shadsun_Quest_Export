@@ -1,0 +1,88 @@
+# =============================================================================
+# Shadsun Quest Export — publication automatique d'une version
+# Auteur : Tarak Ben Abda – novembre 2026
+# FR : lancement : onglet « Actions » > « Publier une version » > « Run workflow »
+#      (ou étiquette « vX.Y.Z » poussée). La version publiée est celle de
+#      ShadsunQuestExport.toc ; l'étiquette vX.Y.Z est créée à la publication.
+#      Lance tous les tests ; s'ils passent, fabrique le zip de l'add-on,
+#      calcule son empreinte SHA-256 et crée la page de version avec
+#      sqe-version.json, destiné à l'application de mise à jour.
+# EN : run all tests, build the add-on zip, publish the release with
+#      sqe-version.json (version + SHA-256) for the update app.
+# =============================================================================
+name: Publier une version
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+
+jobs:
+  tests:
+    name: Tests hors jeu
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils de test
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q lua5.1
+      - name: Version à publier (pas encore publiée)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(sed -n 's/^## Version: *//p' ShadsunQuestExport/ShadsunQuestExport.toc | tr -d '\r')
+          echo "Add-on : $V — déclencheur : ${GITHUB_REF_TYPE} ${GITHUB_REF_NAME}"
+          if gh release view "v$V" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "La version $V est déjà publiée : augmentez le numéro dans le .toc."; exit 1
+          fi
+          grep -q "^## $V" ShadsunQuestExport/CHANGELOG.md || { echo "CHANGELOG.md n'a pas de section $V."; exit 1; }
+      - name: Add-on (client simulé), globales, traductions
+        working-directory: src/tests
+        run: |
+          lua5.1 run_tests.lua
+          sh check_globals.sh
+          python3 check_traductions.py
+
+  publier:
+    name: Page de version
+    needs: tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Zip de l'add-on, empreintes, fiche de version
+        run: |
+          set -e
+          V=$(sed -n 's/^## Version: *//p' ShadsunQuestExport/ShadsunQuestExport.toc | tr -d '\r')
+          ZIP="Shadsun_Quest_Export_v${V}_WoW_Forever.zip"
+          mkdir -p sortie
+          zip -q -r -X "sortie/$ZIP" ShadsunQuestExport
+          cp src/docs/Instructions-ChatGPT-Shadsun-Quest-Export.txt sortie/
+          cd sortie
+          python3 - "$V" "$ZIP" <<'PY'
+          import hashlib, json, sys
+          v, z = sys.argv[1:3]
+          sha = hashlib.sha256(open(z, "rb").read()).hexdigest()
+          man = {"addon": {"name": "ShadsunQuestExport", "version": v, "file": z, "sha256": sha}}
+          json.dump(man, open("sqe-version.json", "w"), indent=1)
+          print(json.dumps(man, indent=1))
+          PY
+          sha256sum * > SHA256SUMS.txt
+      - name: Notes de version (journal des modifications)
+        run: |
+          V=$(sed -n 's/^## Version: *//p' ShadsunQuestExport/ShadsunQuestExport.toc | tr -d '\r')
+          awk 'NR>1 && /^## /{n++} n==1{print} n==2{exit}' ShadsunQuestExport/CHANGELOG.md > notes.md
+          printf '\n---\nInstallation : décompressez le zip dans `World of Warcraft\\_forever_\\Interface\\AddOns\\` (dossier `ShadsunQuestExport`), puis relancez le jeu. Instructions du projet ChatGPT : `Instructions-ChatGPT-Shadsun-Quest-Export.txt`.\n' >> notes.md
+          if [ -f ShadsunQuestExport/CHANGELOG-EN.md ] && grep -q "^## $V" ShadsunQuestExport/CHANGELOG-EN.md; then
+            printf '\n---\n\n### English\n\n' >> notes.md
+            awk 'NR>1 && /^## /{n++} n==1{print} n==2{exit}' ShadsunQuestExport/CHANGELOG-EN.md >> notes.md
+            printf '\nInstallation: unzip into `World of Warcraft\\_forever_\\Interface\\AddOns\\` (folder `ShadsunQuestExport`), then restart the game.\n' >> notes.md
+          fi
+          cat notes.md
+      - name: Création de la page de version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(sed -n 's/^## Version: *//p' ShadsunQuestExport/ShadsunQuestExport.toc | tr -d '\r')
+          gh release create "v$V" sortie/* --target "$GITHUB_SHA" --title "Shadsun Quest Export v$V" --notes-file notes.md
