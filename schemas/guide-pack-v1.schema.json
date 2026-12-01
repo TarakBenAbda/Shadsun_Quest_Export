@@ -1,0 +1,2331 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/TarakBenAbda/Shadsun_Quest_Export/schemas/guide-pack-v1.schema.json",
+ "title": "SQE Guide Pack v1",
+ "description": "Contrat natif #SQE-GUIDE-PACK v1 (registre 1). Les contrôles sémantiques (doublons, références, cycles, boucles bornées) sont décrits dans docs/CONTRAT-v1.md.",
+ "type": "object",
+ "required": [
+  "schemaVersion",
+  "packId",
+  "revision",
+  "game",
+  "sourceLocale",
+  "texts",
+  "guides"
+ ],
+ "properties": {
+  "schemaVersion": {
+   "const": 1
+  },
+  "packId": {
+   "$ref": "#/$defs/id"
+  },
+  "revision": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 64
+  },
+  "localizationRevision": {
+   "type": "string"
+  },
+  "game": {
+   "type": "string",
+   "description": "FOREVER attendu"
+  },
+  "sourceLocale": {
+   "$ref": "#/$defs/locale"
+  },
+  "metadata": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string"
+    },
+    "author": {
+     "type": "string"
+    },
+    "rights": {
+     "type": "string"
+    },
+    "license": {
+     "type": "string"
+    },
+    "provenance": {
+     "type": "string"
+    },
+    "allowExport": {
+     "type": "boolean"
+    },
+    "testOnly": {
+     "type": "boolean"
+    }
+   }
+  },
+  "texts": {
+   "type": "object",
+   "propertyNames": {
+    "pattern": "^[a-z]{2}[A-Z]{2}$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "string"
+    }
+   }
+  },
+  "guides": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "#/$defs/guide"
+   }
+  },
+  "transport": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/transportLink"
+   }
+  },
+  "integrity": {
+   "type": "object",
+   "properties": {
+    "algorithm": {
+     "const": "sha256-canonical-v1"
+    },
+    "topology": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "texts": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "content": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    }
+   }
+  },
+  "extensions": {
+   "type": "object"
+  }
+ },
+ "$defs": {
+  "id": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+   "maxLength": 128
+  },
+  "positiveId": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "locale": {
+   "type": "string",
+   "pattern": "^[a-z]{2}[A-Z]{2}$"
+  },
+  "textKey": {
+   "type": "string",
+   "minLength": 1
+  },
+  "coords": {
+   "type": "object",
+   "required": [
+    "kind"
+   ],
+   "properties": {
+    "kind": {
+     "enum": [
+      "map_percent",
+      "map_normalized",
+      "world",
+      "instance",
+      "unknown"
+     ]
+    },
+    "radius": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "radiusUnit": {
+     "enum": [
+      "yards",
+      "map_percent",
+      "world_units"
+     ]
+    },
+    "verification": {
+     "enum": [
+      "verified",
+      "unverified",
+      "estimated",
+      "unknown"
+     ]
+    },
+    "source": {
+     "type": "string"
+    },
+    "landmarkKey": {
+     "$ref": "#/$defs/textKey"
+    },
+    "system": {
+     "type": "string"
+    },
+    "unit": {
+     "type": "string"
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "map_percent"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "kind",
+       "mapId",
+       "x",
+       "y"
+      ],
+      "properties": {
+       "kind": {
+        "const": "map_percent"
+       },
+       "x": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+       },
+       "y": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+       },
+       "mapId": {
+        "$ref": "#/$defs/positiveId"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "map_normalized"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "kind",
+       "mapId",
+       "x",
+       "y"
+      ],
+      "properties": {
+       "kind": {
+        "const": "map_normalized"
+       },
+       "x": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       },
+       "y": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+       },
+       "mapId": {
+        "$ref": "#/$defs/positiveId"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "world"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "kind",
+       "system",
+       "unit",
+       "x",
+       "y"
+      ],
+      "properties": {
+       "kind": {
+        "const": "world"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "instance"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "kind",
+       "system",
+       "unit",
+       "instanceId",
+       "x",
+       "y"
+      ],
+      "properties": {
+       "kind": {
+        "const": "instance"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "unknown"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "kind"
+      ],
+      "properties": {
+       "kind": {
+        "const": "unknown"
+       }
+      }
+     }
+    }
+   ],
+   "dependentRequired": {
+    "radius": [
+     "radiusUnit"
+    ]
+   }
+  },
+  "npc": {
+   "type": "object",
+   "anyOf": [
+    {
+     "required": [
+      "npcId"
+     ]
+    },
+    {
+     "required": [
+      "nameKey"
+     ]
+    },
+    {
+     "required": [
+      "names"
+     ]
+    }
+   ],
+   "properties": {
+    "npcId": {
+     "$ref": "#/$defs/positiveId"
+    },
+    "nameKey": {
+     "$ref": "#/$defs/textKey"
+    },
+    "names": {
+     "type": "object",
+     "propertyNames": {
+      "pattern": "^[a-z]{2}[A-Z]{2}$"
+     },
+     "additionalProperties": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "reference": {
+   "oneOf": [
+    {
+     "type": "string",
+     "description": "stepId ou label:nom"
+    },
+    {
+     "type": "object",
+     "required": [
+      "guideId"
+     ],
+     "properties": {
+      "packId": {
+       "$ref": "#/$defs/id"
+      },
+      "guideId": {
+       "$ref": "#/$defs/id"
+      },
+      "stepId": {
+       "$ref": "#/$defs/id"
+      },
+      "label": {
+       "type": "string"
+      }
+     }
+    }
+   ]
+  },
+  "condition": {
+   "type": "object",
+   "required": [
+    "op"
+   ],
+   "properties": {
+    "op": {
+     "type": "string"
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "all"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "args"
+      ],
+      "properties": {
+       "op": {
+        "const": "all"
+       },
+       "args": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/condition"
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "any"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "args"
+      ],
+      "properties": {
+       "op": {
+        "const": "any"
+       },
+       "args": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/condition"
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "classIs"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op"
+      ],
+      "properties": {
+       "op": {
+        "const": "classIs"
+       },
+       "class": {
+        "type": "string"
+       },
+       "classes": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "cooldownReady"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op"
+      ],
+      "properties": {
+       "op": {
+        "const": "cooldownReady"
+       },
+       "itemId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "spellId": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "dependencyComplete"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "ref"
+      ],
+      "properties": {
+       "op": {
+        "const": "dependencyComplete"
+       },
+       "ref": {
+        "$ref": "#/$defs/reference"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "factionIs"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "faction"
+      ],
+      "properties": {
+       "op": {
+        "const": "factionIs"
+       },
+       "faction": {
+        "enum": [
+         "Alliance",
+         "Horde",
+         "Neutral"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "false"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op"
+      ],
+      "properties": {
+       "op": {
+        "const": "false"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "flightKnown"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "node"
+      ],
+      "properties": {
+       "op": {
+        "const": "flightKnown"
+       },
+       "node": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "hasAura"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "spellId"
+      ],
+      "properties": {
+       "op": {
+        "const": "hasAura"
+       },
+       "spellId": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "hearthDestinationIs"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "destination"
+      ],
+      "properties": {
+       "op": {
+        "const": "hearthDestinationIs"
+       },
+       "destination": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "hearthDestinationKnown"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op"
+      ],
+      "properties": {
+       "op": {
+        "const": "hearthDestinationKnown"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "inZone"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "mapId"
+      ],
+      "properties": {
+       "op": {
+        "const": "inZone"
+       },
+       "mapId": {
+        "$ref": "#/$defs/positiveId"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "itemCountAtLeast"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "itemId"
+      ],
+      "properties": {
+       "op": {
+        "const": "itemCountAtLeast"
+       },
+       "itemId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "count": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "levelAtLeast"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "level"
+      ],
+      "properties": {
+       "op": {
+        "const": "levelAtLeast"
+       },
+       "level": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "levelAtMost"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "level"
+      ],
+      "properties": {
+       "op": {
+        "const": "levelAtMost"
+       },
+       "level": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "modeIs"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "mode"
+      ],
+      "properties": {
+       "op": {
+        "const": "modeIs"
+       },
+       "mode": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "not"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "arg"
+      ],
+      "properties": {
+       "op": {
+        "const": "not"
+       },
+       "arg": {
+        "$ref": "#/$defs/condition"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "questAvailable"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "questId"
+      ],
+      "properties": {
+       "op": {
+        "const": "questAvailable"
+       },
+       "questId": {
+        "$ref": "#/$defs/positiveId"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "questComplete"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "questId"
+      ],
+      "properties": {
+       "op": {
+        "const": "questComplete"
+       },
+       "questId": {
+        "$ref": "#/$defs/positiveId"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "questInLog"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "questId"
+      ],
+      "properties": {
+       "op": {
+        "const": "questInLog"
+       },
+       "questId": {
+        "$ref": "#/$defs/positiveId"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "questObjectiveComplete"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "questId",
+       "objectiveIndex"
+      ],
+      "properties": {
+       "op": {
+        "const": "questObjectiveComplete"
+       },
+       "questId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "objectiveIndex": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "questTurnedIn"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "questId"
+      ],
+      "properties": {
+       "op": {
+        "const": "questTurnedIn"
+       },
+       "questId": {
+        "$ref": "#/$defs/positiveId"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "raceIs"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op"
+      ],
+      "properties": {
+       "op": {
+        "const": "raceIs"
+       },
+       "race": {
+        "type": "string"
+       },
+       "races": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "skillAtLeast"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op",
+       "skill",
+       "level"
+      ],
+      "properties": {
+       "op": {
+        "const": "skillAtLeast"
+       },
+       "skill": {
+        "type": "string"
+       },
+       "level": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "op": {
+        "const": "true"
+       }
+      },
+      "required": [
+       "op"
+      ]
+     },
+     "then": {
+      "required": [
+       "op"
+      ],
+      "properties": {
+       "op": {
+        "const": "true"
+       }
+      }
+     }
+    }
+   ],
+   "description": "Condition ternaire (vrai, faux, inconnu). Un opérateur inconnu est conservé et évalué « inconnu »."
+  },
+  "action": {
+   "type": "object",
+   "required": [
+    "id",
+    "type"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "type": {
+     "type": "string"
+    },
+    "textKey": {
+     "$ref": "#/$defs/textKey"
+    },
+    "text": {
+     "type": "string"
+    },
+    "completion": {
+     "oneOf": [
+      {
+       "enum": [
+        "observed",
+        "manual",
+        "arrival",
+        "arrival_zone",
+        "observed_or_manual"
+       ]
+      },
+      {
+       "$ref": "#/$defs/condition"
+      }
+     ]
+    },
+    "optional": {
+     "type": "boolean"
+    },
+    "eligibility": {
+     "$ref": "#/$defs/condition"
+    },
+    "verification": {
+     "type": "string"
+    },
+    "source": {
+     "type": "string"
+    },
+    "extensions": {
+     "type": "object"
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "acceptQuest"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type",
+       "questId"
+      ],
+      "properties": {
+       "type": {
+        "const": "acceptQuest"
+       },
+       "questId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "npc": {
+        "$ref": "#/$defs/npc"
+       },
+       "coords": {
+        "$ref": "#/$defs/coords"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "bankHint"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "bankHint"
+       },
+       "itemId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "coords": {
+        "$ref": "#/$defs/coords"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "bindHearthstone"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type",
+       "destination"
+      ],
+      "properties": {
+       "type": {
+        "const": "bindHearthstone"
+       },
+       "destination": {
+        "type": "string"
+       },
+       "npc": {
+        "$ref": "#/$defs/npc"
+       },
+       "coords": {
+        "$ref": "#/$defs/coords"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "collectItem"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type",
+       "itemId"
+      ],
+      "properties": {
+       "type": {
+        "const": "collectItem"
+       },
+       "itemId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "count": {
+        "type": "integer"
+       },
+       "questId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "sources": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "$ref": "#/$defs/npc"
+        }
+       },
+       "coords": {
+        "$ref": "#/$defs/coords"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "discoverFlight"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type",
+       "node"
+      ],
+      "properties": {
+       "type": {
+        "const": "discoverFlight"
+       },
+       "node": {
+        "type": "string"
+       },
+       "nodeId": {
+        "type": "integer"
+       },
+       "mapId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "coords": {
+        "$ref": "#/$defs/coords"
+       },
+       "npc": {
+        "$ref": "#/$defs/npc"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "dungeonHint"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "dungeonHint"
+       },
+       "instance": {
+        "type": "string"
+       },
+       "mapId": {
+        "$ref": "#/$defs/positiveId"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "enterZone"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type",
+       "mapId"
+      ],
+      "properties": {
+       "type": {
+        "const": "enterZone"
+       },
+       "mapId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "coords": {
+        "$ref": "#/$defs/coords"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "equipmentHint"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "equipmentHint"
+       },
+       "itemId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "slot": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "fly"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type",
+       "toMapId"
+      ],
+      "properties": {
+       "type": {
+        "const": "fly"
+       },
+       "to": {
+        "type": "string"
+       },
+       "toMapId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "from": {
+        "type": "string"
+       },
+       "coords": {
+        "$ref": "#/$defs/coords"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "interact"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "interact"
+       },
+       "npc": {
+        "$ref": "#/$defs/npc"
+       },
+       "object": {
+        "type": "string"
+       },
+       "coords": {
+        "$ref": "#/$defs/coords"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "inventoryCheck"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type",
+       "itemId"
+      ],
+      "properties": {
+       "type": {
+        "const": "inventoryCheck"
+       },
+       "itemId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "count": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "manual"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "manual"
+       },
+       "sensitive": {
+        "type": "boolean"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "navigate"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "navigate"
+       },
+       "coords": {
+        "$ref": "#/$defs/coords"
+       },
+       "alternatives": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/coords"
+        }
+       },
+       "waypoints": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/coords"
+        }
+       },
+       "landmarkKey": {
+        "$ref": "#/$defs/textKey"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "note"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "note"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "questObjective"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type",
+       "questId"
+      ],
+      "properties": {
+       "type": {
+        "const": "questObjective"
+       },
+       "questId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "objectiveIndex": {
+        "type": "integer"
+       },
+       "count": {
+        "type": "integer"
+       },
+       "targets": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "$ref": "#/$defs/npc"
+        }
+       },
+       "itemId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "coords": {
+        "$ref": "#/$defs/coords"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "reputation"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type",
+       "factionId",
+       "standing"
+      ],
+      "properties": {
+       "type": {
+        "const": "reputation"
+       },
+       "factionId": {
+        "type": "integer"
+       },
+       "standing": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "spellHint"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "spellHint"
+       },
+       "spellId": {
+        "type": "integer"
+       },
+       "spell": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "target"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type",
+       "targets"
+      ],
+      "properties": {
+       "type": {
+        "const": "target"
+       },
+       "targets": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "$ref": "#/$defs/npc"
+        }
+       },
+       "coords": {
+        "$ref": "#/$defs/coords"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "timer"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type",
+       "seconds"
+      ],
+      "properties": {
+       "type": {
+        "const": "timer"
+       },
+       "seconds": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "trainSkill"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "trainSkill"
+       },
+       "skill": {
+        "type": "string"
+       },
+       "spellId": {
+        "type": "integer"
+       },
+       "level": {
+        "type": "integer"
+       },
+       "npc": {
+        "$ref": "#/$defs/npc"
+       },
+       "coords": {
+        "$ref": "#/$defs/coords"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "transport"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type",
+       "mode",
+       "toMapId"
+      ],
+      "properties": {
+       "type": {
+        "const": "transport"
+       },
+       "mode": {
+        "enum": [
+         "boat",
+         "zeppelin",
+         "tram",
+         "portal",
+         "other"
+        ]
+       },
+       "to": {
+        "type": "string"
+       },
+       "toMapId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "coords": {
+        "$ref": "#/$defs/coords"
+       },
+       "connectionId": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "turnInQuest"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type",
+       "questId"
+      ],
+      "properties": {
+       "type": {
+        "const": "turnInQuest"
+       },
+       "questId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "npc": {
+        "$ref": "#/$defs/npc"
+       },
+       "rewardChoice": {
+        "type": "integer"
+       },
+       "coords": {
+        "$ref": "#/$defs/coords"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "useHearthstone"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "useHearthstone"
+       },
+       "destination": {
+        "type": "string"
+       },
+       "toMapId": {
+        "$ref": "#/$defs/positiveId"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "useItem"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type",
+       "itemId"
+      ],
+      "properties": {
+       "type": {
+        "const": "useItem"
+       },
+       "itemId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "questId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "coords": {
+        "$ref": "#/$defs/coords"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "vendorHint"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type"
+      ],
+      "properties": {
+       "type": {
+        "const": "vendorHint"
+       },
+       "npc": {
+        "$ref": "#/$defs/npc"
+       },
+       "itemId": {
+        "$ref": "#/$defs/positiveId"
+       },
+       "coords": {
+        "$ref": "#/$defs/coords"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "waypoint"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type",
+       "coords"
+      ],
+      "properties": {
+       "type": {
+        "const": "waypoint"
+       },
+       "coords": {
+        "$ref": "#/$defs/coords"
+       },
+       "landmarkKey": {
+        "$ref": "#/$defs/textKey"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "const": "xp"
+       }
+      },
+      "required": [
+       "type"
+      ]
+     },
+     "then": {
+      "required": [
+       "id",
+       "type",
+       "level"
+      ],
+      "properties": {
+       "type": {
+        "const": "xp"
+       },
+       "level": {
+        "type": "integer"
+       }
+      }
+     }
+    }
+   ],
+   "description": "Un type inconnu est conservé (avertissement) et bloque jusqu'à confirmation manuelle."
+  },
+  "step": {
+   "type": "object",
+   "required": [
+    "id",
+    "order",
+    "actions"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "order": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "actions": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/action"
+     }
+    },
+    "eligibility": {
+     "$ref": "#/$defs/condition"
+    },
+    "prerequisites": {
+     "type": "array",
+     "maxItems": 64,
+     "items": {
+      "$ref": "#/$defs/reference"
+     }
+    },
+    "labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "parallel": {
+     "type": "object",
+     "required": [
+      "kind"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "none",
+        "persistent",
+        "group"
+       ]
+      },
+      "group": {
+       "type": "string"
+      },
+      "until": {
+       "$ref": "#/$defs/condition"
+      }
+     }
+    },
+    "optional": {
+     "type": "boolean"
+    },
+    "completion": {
+     "type": "object",
+     "required": [
+      "op"
+     ],
+     "properties": {
+      "op": {
+       "enum": [
+        "all",
+        "any",
+        "condition"
+       ]
+      },
+      "actionIds": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/id"
+       }
+      },
+      "condition": {
+       "$ref": "#/$defs/condition"
+      }
+     }
+    },
+    "loop": {
+     "type": "object",
+     "required": [
+      "backTo",
+      "maxIterations"
+     ],
+     "properties": {
+      "backTo": {
+       "$ref": "#/$defs/id"
+      },
+      "while": {
+       "$ref": "#/$defs/condition"
+      },
+      "maxIterations": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     }
+    },
+    "textKey": {
+     "$ref": "#/$defs/textKey"
+    },
+    "text": {
+     "type": "string"
+    },
+    "zoneMapId": {
+     "$ref": "#/$defs/positiveId"
+    },
+    "level": {
+     "$ref": "#/$defs/level"
+    },
+    "extensions": {
+     "type": "object"
+    }
+   }
+  },
+  "level": {
+   "type": "object",
+   "properties": {
+    "min": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200
+    },
+    "max": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200
+    },
+    "recommended": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200
+    }
+   }
+  },
+  "guide": {
+   "type": "object",
+   "required": [
+    "guideId",
+    "titleKey",
+    "steps"
+   ],
+   "properties": {
+    "guideId": {
+     "$ref": "#/$defs/id"
+    },
+    "titleKey": {
+     "$ref": "#/$defs/textKey"
+    },
+    "descriptionKey": {
+     "$ref": "#/$defs/textKey"
+    },
+    "categories": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "tags": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "folder": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "factions": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "Alliance",
+       "Horde",
+       "Neutral"
+      ]
+     }
+    },
+    "classes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "races": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "level": {
+     "$ref": "#/$defs/level"
+    },
+    "eligibility": {
+     "$ref": "#/$defs/condition"
+    },
+    "internal": {
+     "type": "boolean"
+    },
+    "transitions": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "to"
+      ],
+      "properties": {
+       "to": {
+        "type": "object",
+        "required": [
+         "guideId"
+        ],
+        "properties": {
+         "packId": {
+          "$ref": "#/$defs/id"
+         },
+         "guideId": {
+          "$ref": "#/$defs/id"
+         },
+         "stepId": {
+          "$ref": "#/$defs/id"
+         }
+        }
+       },
+       "when": {
+        "$ref": "#/$defs/condition"
+       },
+       "labelKey": {
+        "$ref": "#/$defs/textKey"
+       }
+      }
+     }
+    },
+    "steps": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/step"
+     }
+    },
+    "extensions": {
+     "type": "object"
+    }
+   }
+  },
+  "transportLink": {
+   "type": "object",
+   "required": [
+    "id",
+    "fromMapId",
+    "toMapId",
+    "mode"
+   ],
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "fromMapId": {
+     "$ref": "#/$defs/positiveId"
+    },
+    "toMapId": {
+     "$ref": "#/$defs/positiveId"
+    },
+    "mode": {
+     "enum": [
+      "boat",
+      "zeppelin",
+      "tram",
+      "portal",
+      "other",
+      "walk",
+      "flight"
+     ]
+    },
+    "verification": {
+     "enum": [
+      "verified",
+      "unverified",
+      "estimated",
+      "unknown"
+     ]
+    },
+    "faction": {
+     "enum": [
+      "Alliance",
+      "Horde",
+      "Neutral"
+     ]
+    },
+    "durationSeconds": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "bidirectional": {
+     "type": "boolean"
+    },
+    "source": {
+     "type": "string"
+    }
+   },
+   "description": "Seules les liaisons « verified » servent au réalignement local."
+  }
+ }
+}

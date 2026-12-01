@@ -1,0 +1,344 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/TarakBenAbda/Shadsun_Quest_Export/schemas/export-v2.schema.json",
+ "title": "SQE Export v2",
+ "description": "Export contextualisé #SQE-EXPORT v2. null = inconnu, [] = liste vide observée, false = observé faux ; chaque inconnue figure dans coverage.unknownFields.",
+ "type": "object",
+ "required": [
+  "schemaVersion",
+  "snapshotId",
+  "capturedAt",
+  "addonVersion",
+  "game",
+  "request",
+  "character",
+  "world",
+  "quests",
+  "inventory",
+  "guide",
+  "context",
+  "diagnostics",
+  "preferences",
+  "coverage"
+ ],
+ "properties": {
+  "schemaVersion": {
+   "const": 2
+  },
+  "snapshotId": {
+   "type": "string"
+  },
+  "capturedAt": {
+   "oneOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "addonVersion": {
+   "type": "string"
+  },
+  "game": {
+   "const": "FOREVER"
+  },
+  "gameBuild": {
+   "oneOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "clientLocale": {
+   "oneOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "displayLocale": {
+   "oneOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "request": {
+   "type": "object",
+   "required": [
+    "type",
+    "mode"
+   ],
+   "properties": {
+    "type": {
+     "enum": [
+      "whereAmI",
+      "resync",
+      "optimize",
+      "enrich",
+      "chooseGuide",
+      "explain",
+      "createGuide"
+     ]
+    },
+    "mode": {
+     "enum": [
+      "quick",
+      "extended",
+      "full"
+     ]
+    },
+    "question": {
+     "oneOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   }
+  },
+  "character": {
+   "type": "object"
+  },
+  "world": {
+   "type": "object"
+  },
+  "quests": {
+   "type": "object"
+  },
+  "inventory": {
+   "type": "object"
+  },
+  "guide": {
+   "oneOf": [
+    {
+     "type": "object",
+     "required": [
+      "kind"
+     ],
+     "properties": {
+      "kind": {
+       "enum": [
+        "pack",
+        "personal"
+       ]
+      }
+     }
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "context": {
+   "type": "object",
+   "required": [
+    "previousSteps",
+    "upcomingSteps",
+    "dependencyClosure"
+   ],
+   "properties": {
+    "previousSteps": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "position",
+       "actions"
+      ],
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "position": {
+        "type": "integer"
+       },
+       "state": {
+        "oneOf": [
+         {
+          "enum": [
+           "pending",
+           "active",
+           "complete_observed",
+           "complete_manual",
+           "skipped_inapplicable",
+           "skipped_manual",
+           "blocked",
+           "unknown",
+           "optional_pending",
+           "failed"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "reason": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "actions": {
+        "type": "array"
+       },
+       "outsideWindow": {
+        "type": "boolean"
+       }
+      }
+     }
+    },
+    "upcomingSteps": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "position",
+       "actions"
+      ],
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "position": {
+        "type": "integer"
+       },
+       "state": {
+        "oneOf": [
+         {
+          "enum": [
+           "pending",
+           "active",
+           "complete_observed",
+           "complete_manual",
+           "skipped_inapplicable",
+           "skipped_manual",
+           "blocked",
+           "unknown",
+           "optional_pending",
+           "failed"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "reason": {
+        "oneOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "actions": {
+        "type": "array"
+       },
+       "outsideWindow": {
+        "type": "boolean"
+       }
+      }
+     }
+    },
+    "dependencyClosure": {
+     "type": "array"
+    },
+    "parallelObjectives": {
+     "type": "array"
+    },
+    "transitions": {
+     "type": "array"
+    },
+    "relatedGuides": {
+     "type": "array"
+    }
+   }
+  },
+  "catalogue": {
+   "oneOf": [
+    {
+     "type": "array"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "diagnostics": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "code",
+     "verificationStatus"
+    ],
+    "properties": {
+     "code": {
+      "enum": [
+       "wrong_hearth",
+       "wrong_zone",
+       "missing_quest",
+       "already_done",
+       "level_mismatch",
+       "unavailable_flight",
+       "unknown_data",
+       "inapplicable",
+       "missing_item",
+       "dependency_blocked"
+      ]
+     },
+     "verificationStatus": {
+      "enum": [
+       "verified",
+       "unknown"
+      ]
+     }
+    }
+   }
+  },
+  "preferences": {
+   "type": "object"
+  },
+  "coverage": {
+   "type": "object",
+   "required": [
+    "unknownFields"
+   ],
+   "properties": {
+    "unknownFields": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "outputContract": {
+   "type": "object"
+  }
+ }
+}

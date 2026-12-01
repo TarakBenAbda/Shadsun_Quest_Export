@@ -1,0 +1,44 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/TarakBenAbda/Shadsun_Quest_Export/schemas/pack-texts-v1.schema.json",
+ "title": "SQE Pack Texts v1",
+ "description": "Traduction #SQE-PACK-TEXTS v1 ajoutée à un pack importé, sans changer sa topologie, ses identifiants ni la progression. Refusée si topologyHash diffère.",
+ "type": "object",
+ "required": [
+  "schemaVersion",
+  "packId",
+  "revision",
+  "topologyHash",
+  "locale",
+  "texts"
+ ],
+ "properties": {
+  "schemaVersion": {
+   "const": 1
+  },
+  "packId": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+  },
+  "revision": {
+   "type": "string"
+  },
+  "topologyHash": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "locale": {
+   "type": "string",
+   "pattern": "^[a-z]{2}[A-Z]{2}$"
+  },
+  "localizationRevision": {
+   "type": "string"
+  },
+  "texts": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string"
+   }
+  }
+ }
+}

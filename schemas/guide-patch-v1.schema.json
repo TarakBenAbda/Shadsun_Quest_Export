@@ -1,0 +1,380 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/TarakBenAbda/Shadsun_Quest_Export/schemas/guide-patch-v1.schema.json",
+ "title": "SQE Guide Patch v1",
+ "description": "Plan déclaratif #SQE-GUIDE-PATCH v1 : jamais du code. Tout champ ou toute opération inconnus sont refusés. La validation locale (références, dépendances, faction, empreinte) fait autorité.",
+ "type": "object",
+ "required": [
+  "schemaVersion",
+  "patchId",
+  "base",
+  "operations"
+ ],
+ "additionalProperties": false,
+ "patternProperties": {
+  "^x-": {}
+ },
+ "properties": {
+  "schemaVersion": {
+   "const": 1
+  },
+  "patchId": {
+   "$ref": "#/$defs/id"
+  },
+  "base": {
+   "type": "object",
+   "required": [
+    "packId",
+    "guideId",
+    "revision"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "packId": {
+     "$ref": "#/$defs/id"
+    },
+    "guideId": {
+     "$ref": "#/$defs/id"
+    },
+    "revision": {
+     "type": "string"
+    },
+    "contentHash": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "snapshotId": {
+     "type": "string"
+    },
+    "stepId": {
+     "$ref": "#/$defs/id"
+    }
+   }
+  },
+  "title": {
+   "type": "string"
+  },
+  "reason": {
+   "type": "string"
+  },
+  "author": {
+   "type": "string"
+  },
+  "createdAt": {
+   "type": "string"
+  },
+  "warnings": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "sources": {
+   "type": "array"
+  },
+  "extensions": {
+   "type": "object"
+  },
+  "operations": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 200,
+   "items": {
+    "oneOf": [
+     {
+      "type": "object",
+      "required": [
+       "op"
+      ],
+      "properties": {
+       "op": {
+        "const": "CHECKPOINT"
+       },
+       "stepId": {
+        "$ref": "#/$defs/id"
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "anchorStepId",
+       "steps"
+      ],
+      "properties": {
+       "op": {
+        "const": "INSERT_AFTER"
+       },
+       "anchorStepId": {
+        "$ref": "#/$defs/id"
+       },
+       "steps": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "$ref": "guide-pack-v1.schema.json#/$defs/step"
+        }
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "anchorStepId",
+       "steps"
+      ],
+      "properties": {
+       "op": {
+        "const": "INSERT_BEFORE"
+       },
+       "anchorStepId": {
+        "$ref": "#/$defs/id"
+       },
+       "steps": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "$ref": "guide-pack-v1.schema.json#/$defs/step"
+        }
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "stepId"
+      ],
+      "properties": {
+       "op": {
+        "const": "MOVE"
+       },
+       "stepId": {
+        "$ref": "#/$defs/id"
+       },
+       "beforeStepId": {
+        "$ref": "#/$defs/id"
+       },
+       "afterStepId": {
+        "$ref": "#/$defs/id"
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "id",
+       "anchorStepId",
+       "text"
+      ],
+      "properties": {
+       "op": {
+        "const": "NOTE"
+       },
+       "id": {
+        "$ref": "#/$defs/id"
+       },
+       "anchorStepId": {
+        "$ref": "#/$defs/id"
+       },
+       "text": {
+        "type": "string",
+        "minLength": 1
+       },
+       "position": {
+        "enum": [
+         "before",
+         "after"
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "anchorStepId",
+       "step",
+       "until"
+      ],
+      "properties": {
+       "op": {
+        "const": "OPTIONAL"
+       },
+       "anchorStepId": {
+        "$ref": "#/$defs/id"
+       },
+       "step": {
+        "$ref": "guide-pack-v1.schema.json#/$defs/step"
+       },
+       "until": {
+        "$ref": "guide-pack-v1.schema.json#/$defs/condition"
+       },
+       "position": {
+        "enum": [
+         "before",
+         "after"
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op"
+      ],
+      "properties": {
+       "op": {
+        "const": "REPLACE"
+       },
+       "stepId": {
+        "$ref": "#/$defs/id"
+       },
+       "step": {
+        "$ref": "guide-pack-v1.schema.json#/$defs/step"
+       },
+       "actionId": {
+        "$ref": "#/$defs/id"
+       },
+       "action": {
+        "$ref": "guide-pack-v1.schema.json#/$defs/action"
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "condition"
+      ],
+      "properties": {
+       "op": {
+        "const": "REQUIRE"
+       },
+       "condition": {
+        "$ref": "guide-pack-v1.schema.json#/$defs/condition"
+       },
+       "onUnknown": {
+        "enum": [
+         "block",
+         "warn",
+         "manual"
+        ]
+       },
+       "stepId": {
+        "$ref": "#/$defs/id"
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "guideId",
+       "stepId"
+      ],
+      "properties": {
+       "op": {
+        "const": "RESUME"
+       },
+       "guideId": {
+        "type": "string",
+        "minLength": 1
+       },
+       "stepId": {
+        "type": "string",
+        "minLength": 1
+       },
+       "revision": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "stepId",
+       "reason"
+      ],
+      "properties": {
+       "op": {
+        "const": "SKIP"
+       },
+       "stepId": {
+        "$ref": "#/$defs/id"
+       },
+       "reason": {
+        "type": "string",
+        "minLength": 1
+       },
+       "condition": {
+        "$ref": "guide-pack-v1.schema.json#/$defs/condition"
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "op",
+       "id",
+       "anchorStepId",
+       "coords",
+       "label"
+      ],
+      "properties": {
+       "op": {
+        "const": "WAYPOINT"
+       },
+       "id": {
+        "$ref": "#/$defs/id"
+       },
+       "anchorStepId": {
+        "$ref": "#/$defs/id"
+       },
+       "coords": {
+        "$ref": "guide-pack-v1.schema.json#/$defs/coords"
+       },
+       "label": {
+        "type": "string",
+        "minLength": 1
+       },
+       "source": {
+        "type": "string",
+        "minLength": 1
+       },
+       "position": {
+        "enum": [
+         "before",
+         "after"
+        ]
+       }
+      },
+      "additionalProperties": false
+     }
+    ]
+   }
+  }
+ },
+ "$defs": {
+  "id": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+   "maxLength": 128
+  }
+ }
+}

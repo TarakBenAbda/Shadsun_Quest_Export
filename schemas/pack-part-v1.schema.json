@@ -1,0 +1,44 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/TarakBenAbda/Shadsun_Quest_Export/schemas/pack-part-v1.schema.json",
+ "title": "SQE Pack Part v1",
+ "description": "Fragment #SQE-PACK-PART v1 d'un texte plus long (pack, traduction). Ordre quelconque ; doublon identique toléré ; doublon divergent, empreinte fausse ou fragment manquant : rien n'est importé.",
+ "type": "object",
+ "required": [
+  "tx",
+  "part",
+  "total",
+  "sha256",
+  "encoding",
+  "data"
+ ],
+ "properties": {
+  "tx": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+  },
+  "part": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "total": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "partSha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "encoding": {
+   "const": "text"
+  },
+  "data": {
+   "type": "string",
+   "maxLength": 262144
+  }
+ }
+}

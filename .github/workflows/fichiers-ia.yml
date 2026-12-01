@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Fichiers à jour par rapport au skill
-        run: python3 src/tools/build_ai_files.py --check
+        run: python3 tools/build_ai_files.py --check
       - name: Envoi sur la dernière version
         env:
           GH_TOKEN: ${{ github.token }}

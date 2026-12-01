@@ -28,6 +28,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q lua5.1
+          python3 -m pip install --quiet jsonschema
       - name: Version à publier (pas encore publiée)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -38,13 +39,19 @@ jobs:
             echo "La version $V est déjà publiée : augmentez le numéro dans le .toc."; exit 1
           fi
           grep -q "^## $V" ShadsunQuestExport/CHANGELOG.md || { echo "CHANGELOG.md n'a pas de section $V."; exit 1; }
-      - name: Add-on (client simulé), globales, traductions
+      - name: Add-on (client simulé), globales, traductions, moteur 2.0
         working-directory: src/tests
         run: |
           lua5.1 run_tests.lua
+          lua5.1 run_engine_tests.lua
           sh check_globals.sh
           python3 check_traductions.py
-          python3 ../tools/build_ai_files.py --check
+      - name: Outils hors jeu, registre, fichiers IA
+        run: |
+          python3 src/tests/test_tools.py
+          python3 tools/gen_registry_lua.py --check
+          python3 tools/gen_schemas.py --check
+          python3 tools/build_ai_files.py --check
 
   publier:
     name: Page de version
@@ -59,6 +66,7 @@ jobs:
           ZIP="Shadsun_Quest_Export_v${V}_WoW_Forever.zip"
           mkdir -p sortie
           zip -q -r -X "sortie/$ZIP" ShadsunQuestExport
+          python3 tools/check_zip.py "sortie/$ZIP"
           cp IA/wow-forever-coach.skill IA/Instructions-ChatGPT-Shadsun-Quest-Export.txt IA/Consigne-IA-Shadsun-Quest-Export.md sortie/
           cd sortie
           python3 - "$V" "$ZIP" <<'PY'

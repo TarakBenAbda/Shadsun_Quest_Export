@@ -313,6 +313,101 @@ class Localization(unittest.TestCase):
         self.assertTrue(all(e["target"] for e in sheet["entries"]))
 
 
+class PublishedSchemas(unittest.TestCase):
+    """Schémas publiés à jour et cohérents avec les outils. / Published schemas."""
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            import jsonschema  # noqa: F401
+            from referencing import Registry, Resource
+        except ImportError:
+            raise unittest.SkipTest("jsonschema absent")
+        import glob
+        import jsonschema
+        cls.schemas = {os.path.basename(p): json.load(open(p, encoding="utf-8")) for p in glob.glob(os.path.join(ROOT, "schemas", "*.schema.json"))}
+        resources = [(s["$id"], Resource.from_contents(s)) for s in cls.schemas.values()]
+        resources += [(n, Resource.from_contents(s)) for n, s in cls.schemas.items()]
+        cls.registry = Registry().with_resources(resources)
+        cls.jsonschema = jsonschema
+
+    def errors(self, name, value):
+        validator = self.jsonschema.Draft202012Validator(self.schemas[name], registry=self.registry)
+        return [e.message for e in validator.iter_errors(value)]
+
+    def test_up_to_date(self):
+        out = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "gen_schemas.py"), "--check"], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout)
+
+    def test_meta_valid(self):
+        for schema in self.schemas.values():
+            self.jsonschema.Draft202012Validator.check_schema(schema)
+
+    def test_packs(self):
+        self.assertEqual(self.errors("guide-pack-v1.schema.json", load_fixture()), [])
+        self.assertEqual(self.errors("guide-pack-v1.schema.json", S.to_plain(rich_pack()) if hasattr(S, "to_plain") else rich_pack()), [])
+        bad = copy.deepcopy(load_fixture())
+        bad["guides"][0]["steps"][0]["actions"][0] = {"id": "z", "type": "navigate",
+                                                      "coords": {"kind": "map_percent", "mapId": 1, "x": 150, "y": 2}}
+        self.assertNotEqual(self.errors("guide-pack-v1.schema.json", bad), [])
+
+    def test_patch(self):
+        good = {"schemaVersion": 1, "patchId": "p1", "base": {"packId": "a", "guideId": "g", "revision": "1"},
+                "operations": [{"op": "NOTE", "id": "n1", "anchorStepId": "s1", "text": "x"},
+                               {"op": "RESUME", "guideId": "g", "stepId": "s1"}]}
+        self.assertEqual(self.errors("guide-patch-v1.schema.json", good), [])
+        unknown = copy.deepcopy(good)
+        unknown["operations"].append({"op": "TELEPORT", "stepId": "s1"})
+        self.assertNotEqual(self.errors("guide-patch-v1.schema.json", unknown), [])
+        extra = copy.deepcopy(good)
+        extra["operations"][0]["lua"] = "x"
+        self.assertNotEqual(self.errors("guide-patch-v1.schema.json", extra), [])
+
+    def test_parts_and_texts(self):
+        out = tempfile.mkdtemp()
+        try:
+            report, written = prepare_pack.prepare(rich_pack(), out, fragment_size=512)
+            parts_file = [p for p in written if p.endswith(".parts.txt")][0]
+            with open(parts_file, encoding="utf-8") as handle:
+                for item in S.parse_envelopes(handle.read()):
+                    self.assertEqual(self.errors("pack-part-v1.schema.json", S.to_plain(item["value"]) if hasattr(S, "to_plain") else item["value"]), [])
+        finally:
+            shutil.rmtree(out)
+        sheet = localize_pack.extract(load_fixture(), "enUS")
+        _, envelope_value, _, _ = localize_pack.apply(load_fixture(), sheet)
+        self.assertEqual(self.errors("pack-texts-v1.schema.json", envelope_value), [])
+
+
+class Distribution(unittest.TestCase):
+    """Le zip installable contient le moteur seul. / Engine-only zip."""
+
+    def _zip(self, extra):
+        import zipfile
+        folder = tempfile.mkdtemp()
+        path = os.path.join(folder, "t.zip")
+        addon = os.path.join(ROOT, "ShadsunQuestExport")
+        with zipfile.ZipFile(path, "w") as archive:
+            for base, _, files in os.walk(addon):
+                for name in files:
+                    full = os.path.join(base, name)
+                    archive.write(full, os.path.relpath(full, ROOT))
+            for name, data in extra.items():
+                archive.writestr(name, data)
+        out = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "check_zip.py"), path], capture_output=True, text=True)
+        shutil.rmtree(folder)
+        return out
+
+    def test_engine_only(self):
+        self.assertEqual(self._zip({}).returncode, 0)
+
+    def test_rejects_packs_fixtures_secrets(self):
+        for name, data in {"ShadsunQuestExport/demo_pack.json": "{}",
+                           "ShadsunQuestExport/Packs/x.sqe.json": "{}",
+                           "ShadsunQuestExport/fixtures/a.json": "{}",
+                           "ShadsunQuestExport/secret.json": '{"passphrase": "x"}'}.items():
+            self.assertNotEqual(self._zip({name: data}).returncode, 0, name)
+
+
 if __name__ == "__main__":
     result = unittest.main(exit=False, verbosity=1).result
     print("Résultat : %d réussis, %d échoués (outils hors jeu)" % (

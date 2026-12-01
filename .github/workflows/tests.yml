@@ -1,13 +1,15 @@
 # =============================================================================
 # Shadsun Quest Export — tests à chaque modification / tests on every push
-# Auteur : Tarak Ben Abda – novembre 2026
-# FR : client simulé (Lua 5.1), globales, traductions. Ce n'est pas le jeu.
-# EN : simulated client (Lua 5.1), globals, translations. Not the game.
+# Auteur : Tarak Ben Abda – novembre 2026 (moteur 2.0 : décembre 2026)
+# FR : client simulé (Lua 5.1), moteur 2.0, outils hors jeu, globales,
+#      traductions, registre, fichiers IA, contenu du zip. Ce n'est pas le jeu.
+# EN : simulated client (Lua 5.1), 2.0 engine, offline tools, globals,
+#      translations, registry, AI files, zip content. Not the game.
 # =============================================================================
 name: Tests
 on:
   push:
-    branches: [main]
+    branches: [main, "feature/**"]
   pull_request:
 permissions:
   contents: read
@@ -22,10 +24,24 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q lua5.1
+          python3 -m pip install --quiet jsonschema
       - name: Add-on (client simulé), globales, traductions
         working-directory: src/tests
         run: |
           lua5.1 run_tests.lua | tee resultats_bruts.txt
           sh check_globals.sh
           python3 check_traductions.py
-          python3 ../tools/build_ai_files.py --check
+      - name: Moteur 2.0 (client simulé)
+        working-directory: src/tests
+        run: lua5.1 run_engine_tests.lua | tee resultats_moteur.txt
+      - name: Outils hors jeu, registre, fichiers IA
+        run: |
+          python3 src/tests/test_tools.py
+          python3 tools/gen_registry_lua.py --check
+          python3 tools/gen_schemas.py --check
+          python3 tools/build_ai_files.py --check
+      - name: Zip installable (moteur seul)
+        run: |
+          mkdir -p sortie
+          zip -q -r -X sortie/test.zip ShadsunQuestExport
+          python3 tools/check_zip.py sortie/test.zip
