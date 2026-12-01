@@ -1,0 +1,31 @@
+# =============================================================================
+# Shadsun Quest Export — fichiers pour les IA sur la dernière version
+# Auteur : Tarak Ben Abda – novembre 2026
+# FR : lancement : onglet « Actions » > « Fichiers IA sur la dernière version »
+#      > « Run workflow ». Vérifie que le .skill et la consigne générique sont
+#      à jour par rapport à SKILL.md, puis remplace les fichiers pour les IA de
+#      la dernière page de version (utile quand seul le skill a changé).
+# EN : checks the AI files and replaces them on the latest release.
+# =============================================================================
+name: Fichiers IA sur la dernière version
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+
+jobs:
+  joindre:
+    name: Joindre les fichiers IA
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fichiers à jour par rapport au skill
+        run: python3 src/tools/build_ai_files.py --check
+      - name: Envoi sur la dernière version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          echo "Dernière version : $TAG"
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber \
+            IA/wow-forever-coach.skill IA/Instructions-ChatGPT-Shadsun-Quest-Export.txt IA/Consigne-IA-Shadsun-Quest-Export.md
