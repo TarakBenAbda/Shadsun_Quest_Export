@@ -644,6 +644,16 @@ big[#big + 1] = "#FIN"
 local bigRoute = ns.Route.Parse(table.concat(big, "\n"))
 note(("Lecture d'un itinéraire de 200 étapes : %.1f ms"):format((os.clock() - t0) * 1000))
 check("Itinéraire de 200 étapes lu sans erreur", #bigRoute.steps == 200 and select(1, ns.Route.CountIssues(bigRoute)) == 0)
+-- Logo de l'add-on (2.0.1) : fichiers présents, .toc, fenêtre principale.
+-- Add-on logo (2.0.1): files present, .toc, main window.
+local function exists(path) local f = io.open(path, "rb"); if f then f:close() return true end return false end
+local MEDIA = ADDON .. "/Media/"
+check("Logo : icône, médaillon et logo livrés (Media)", exists(MEDIA .. "icon.tga") and exists(MEDIA .. "medaillon.tga") and exists(MEDIA .. "logo.tga"))
+do
+    local f = io.open(ADDON .. "/ShadsunQuestExport.toc", "rb"); local toc = f:read("*a"); f:close()
+    check("Logo : icône déclarée dans le .toc (liste des add-ons)", has(toc, "## IconTexture: Interface\\AddOns\\ShadsunQuestExport\\Media\\icon"))
+end
+check("Logo : médaillon en haut à gauche de la fenêtre principale", ShadsunQuestExportWindow.logo ~= nil and ShadsunQuestExportWindow.logo.__tex == "Interface\\AddOns\\ShadsunQuestExport\\Media\\medaillon")
 check("Aucune erreur interceptée", errors(ns) == 0, lastError(ns))
 
 os.exit(H.summary() == 0 and 0 or 1)

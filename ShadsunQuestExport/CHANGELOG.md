@@ -1,5 +1,8 @@
 # Journal des modifications — Shadsun Quest Export
 
+## 2.0.1 — décembre 2026
+- Nouveau logo (boussole-émeraude, Aurelia en aventurière) : icône du bouton de minicarte, icône dans la liste des add-ons (écran de sélection du personnage), grand médaillon en haut à gauche de la fenêtre principale, petite icône sur les fenêtres secondaires. Le portrait d'Aurelia est retiré.
+
 ## 2.0.0 — décembre 2026
 Moteur de guides autonome. Aucun guide n'est inclus : la bibliothèque est vide à l'installation et chacun importe ses propres packs.
 - Bibliothèque sans plafond : plus de limite de 30 guides ni de suppression automatique ; dossiers et sous-dossiers, fil d'Ariane, recherche (titre, zone, numéro de quête, PNJ), filtres et tris en listes déroulantes, favoris, récents, archives, liste virtualisée (des milliers de guides sans ralentir), suppression toujours confirmée.

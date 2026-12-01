@@ -25,7 +25,11 @@ W.BACKDROP = {
     insets = {left = 3, right = 3, top = 3, bottom = 3},
 }
 W.PANEL_BACKDROP = {bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1}
-W.PORTRAIT = "Interface\\AddOns\\ShadsunQuestExport\\Aurelia"
+-- Logo de l'add-on (Media) : icône 64 px, médaillon 128 px (fenêtre principale).
+-- Add-on logo (Media): 64 px icon, 128 px medallion (main window).
+W.ICON = "Interface\\AddOns\\ShadsunQuestExport\\Media\\icon"
+W.MEDALLION = "Interface\\AddOns\\ShadsunQuestExport\\Media\\medaillon"
+W.MEDALLION_SIZE, W.MEDALLION_X, W.MEDALLION_Y = 76, -22, 34
 
 -- Icônes des actions d'itinéraire, livrées avec l'add-on (Media\action_*.tga) :
 -- elles s'affichent quel que soit le client. / Bundled action icons.
@@ -500,17 +504,27 @@ function W.Window(name, width, height, title, key, options)
         frame:SetPoint("CENTER")
     end
 
-    -- Portrait d'Aurelia, titre et filet dorés. / Portrait, gold title and rule.
-    local portrait = frame:CreateTexture(nil, "ARTWORK")
-    portrait:SetSize(26, 26)
-    portrait:SetPoint("TOPLEFT", 10, -6)
-    portrait:SetTexture(W.PORTRAIT)
-    local mask = frame:CreateMaskTexture()
-    mask:SetAllPoints(portrait)
-    mask:SetTexture("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-    portrait:AddMaskTexture(mask)
+    -- Logo, titre et filet dorés. Fenêtre principale : grand médaillon posé sur
+    -- le coin supérieur gauche (comme Gold Lens) ; autres fenêtres : icône.
+    -- Logo, gold title and rule. Main window: large medallion overlapping the
+    -- top-left corner (as in Gold Lens); other windows: small icon.
+    local titleX = 42
+    local logo = frame:CreateTexture(nil, "OVERLAY", nil, 7)
+    if options.medallion then
+        local sz, mx, my = W.MEDALLION_SIZE, W.MEDALLION_X, W.MEDALLION_Y
+        logo:SetSize(sz, sz)
+        logo:SetPoint("TOPLEFT", mx, my)
+        logo:SetTexture(W.MEDALLION)
+        if frame.SetClampRectInsets then frame:SetClampRectInsets(mx, 0, my, 0) end
+        titleX = mx + sz + 8
+    else
+        logo:SetSize(26, 26)
+        logo:SetPoint("TOPLEFT", 10, -6)
+        logo:SetTexture(W.ICON)
+    end
+    frame.logo = logo
     local titleText = frame:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
-    titleText:SetPoint("TOPLEFT", 42, -12)
+    titleText:SetPoint("TOPLEFT", titleX, -12)
     titleText:SetPoint("RIGHT", -34, 0)
     titleText:SetJustifyH("LEFT")
     titleText:SetWordWrap(false)

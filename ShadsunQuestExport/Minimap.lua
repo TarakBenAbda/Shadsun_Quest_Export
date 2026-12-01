@@ -1,16 +1,16 @@
 -- =============================================================================
 -- Shadsun Quest Export — Minimap.lua
 -- Auteur : Tarak Ben Abda – novembre 2026
--- FR : Portrait d'Aurelia sur la minicarte. Clic gauche : ouvrir ou fermer la
+-- FR : Icône de l'add-on (boussole-émeraude) sur la minicarte. Clic gauche : ouvrir ou fermer la
 --      fenêtre. Clic droit : menu d'actions (largeur calculée sur le libellé
 --      le plus long). Glisser : déplacer autour de la minicarte.
--- EN : Aurelia portrait on the minimap. Left-click: toggle the window.
+-- EN : Add-on icon (emerald compass) on the minimap. Left-click: toggle the window.
 --      Right-click: action menu (width fits the longest label). Drag: move.
 -- =============================================================================
 
 local _, addon = ...
 local T = addon.T
-local iconPath = [[Interface\AddOns\ShadsunQuestExport\Aurelia]]
+local iconPath = [[Interface\AddOns\ShadsunQuestExport\Media\icon]]
 
 local function createMenu(refreshExport, anchor)
     local W = addon.W
@@ -68,14 +68,12 @@ function addon.CreateMinimapButton(refreshExport)
     button:RegisterForDrag("LeftButton")
     button:SetHighlightTexture([[Interface\Minimap\UI-Minimap-ZoomButton-Highlight]], "ADD")
 
+    -- Icône de l'add-on (médaillon transparent, pas de masque rond).
+    -- Add-on icon (transparent medallion, no round mask).
     local portrait = button:CreateTexture(nil, "ARTWORK")
     portrait:SetSize(24, 24)
     portrait:SetPoint("CENTER")
     portrait:SetTexture(iconPath)
-    local mask = button:CreateMaskTexture()
-    mask:SetAllPoints(portrait)
-    mask:SetTexture([[Interface\CHARACTERFRAME\TempPortraitAlphaMask]], "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-    portrait:AddMaskTexture(mask)
 
     local border = button:CreateTexture(nil, "OVERLAY")
     border:SetSize(53, 53)

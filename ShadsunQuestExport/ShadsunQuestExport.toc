@@ -3,8 +3,8 @@
 ## Notes: Guide engine for WoW Forever (no guide included: import your own packs) and character export for an AI assistant; follows routes and guides step by step. Command: /shadsun
 ## Notes-frFR: Moteur de guides pour WoW Forever (aucun guide inclus : importe tes packs) et export du personnage pour une IA ; suit itinéraires et guides étape par étape. Commande : /shadsun
 ## Author: Shadsun
-## IconTexture: Interface\AddOns\ShadsunQuestExport\Aurelia
-## Version: 2.0.0
+## IconTexture: Interface\AddOns\ShadsunQuestExport\Media\icon
+## Version: 2.0.1
 ## OptionalDeps: QuestieDB, TomTom
 ## SavedVariables: ShadsunQuestExportSettings, ShadsunQuestExportLibrary
 ## SavedVariablesPerCharacter: ShadsunQuestExportTurnIns, ShadsunQuestExportCharacter

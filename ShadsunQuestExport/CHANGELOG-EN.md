@@ -1,5 +1,8 @@
 # Changelog — Shadsun Quest Export
 
+## 2.0.1 — December 2026
+- New logo (emerald compass, Aurelia as an adventurer): minimap button icon, icon in the add-on list (character selection screen), large medallion on the top-left corner of the main window, small icon on secondary windows. The Aurelia portrait is removed.
+
 ## 2.0.0 — December 2026
 Standalone guide engine. No guide is included: the library is empty on install and everyone imports their own packs.
 - Uncapped library: no more 30-guide limit or automatic removal; folders and sub-folders, breadcrumb, search (title, zone, quest number, NPC), dropdown filters and sorting, favourites, recent, archive, virtualised list, deletion always confirmed.

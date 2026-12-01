@@ -75,7 +75,7 @@ end
 
 local function create()
     window = W.Window("ShadsunQuestExportWindow", DEFAULT_WIDTH, DEFAULT_HEIGHT, "Shadsun Quest Export · v" .. tostring(addon.version),
-        "windowPoint", {resizable = true, minWidth = 720, minHeight = 560, maxWidth = 1400, maxHeight = 1200})
+        "windowPoint", {medallion = true, resizable = true, minWidth = 720, minHeight = 560, maxWidth = 1400, maxHeight = 1200})
     -- Boutons rouges du jeu, mêmes tailles que Gold Lens et Photo Mode.
     -- Game red buttons, same sizes as Gold Lens and Photo Mode.
     local reset = W.GameButton(window, "100 %", 52, 20, function() addon.ResetWindow() end,
