@@ -1,5 +1,19 @@
 # Journal des modifications — Shadsun Quest Export
 
+## 2.0.0 — décembre 2026
+Moteur de guides autonome. Aucun guide n'est inclus : la bibliothèque est vide à l'installation et chacun importe ses propres packs.
+- Bibliothèque sans plafond : plus de limite de 30 guides ni de suppression automatique ; dossiers et sous-dossiers, fil d'Ariane, recherche (titre, zone, numéro de quête, PNJ), filtres et tris en listes déroulantes, favoris, récents, archives, liste virtualisée (des milliers de guides sans ralentir), suppression toujours confirmée.
+- Migration sans perte des guides existants (identifiants stables, copie de récupération, guide actif et pause conservés).
+- Import de packs natifs #SQE-GUIDE-PACK v1 par collage : JSON strict, aperçu complet (auteur, droits, langues, guides, étapes, actions non prises en charge, coordonnées non vérifiées), conflits avec choix explicite (nouvelle version, conserver les deux, annuler), fragments dans n'importe quel ordre, quarantaine, import atomique, analyse découpée pour garder le jeu fluide.
+- Moteur d'exécution : étapes à plusieurs actions, objectifs de quête précis, conditions à trois états (vrai, faux, inconnu : jamais supposé), prérequis et dépendances entre guides, objectifs persistants et groupes, étapes facultatives, boucles bornées, transitions vers le guide suivant ; l'arrivée à un point ne valide jamais une quête. Cadre de suivi : actions cochées, compteurs, raison d'un blocage, boutons « Fait » et « Passer… ».
+- Langues : packs FR, EN ou bilingues, repli sur la langue source, noms de PNJ selon la langue du client, traductions ajoutées plus tard sans toucher à la progression (#SQE-PACK-TEXTS v1, outil localize_pack.py).
+- Export IA v2 (#SQE-EXPORT v2) : rapide, étendu ou complet ciblé, sept types de demande, inconnues explicites, fermeture des prérequis, diagnostic de réalignement. L'export texte v1 reste disponible.
+- Patchs d'IA réversibles (#SQE-GUIDE-PATCH v1) : validation locale stricte, aperçu, application après clic, annuler, rétablir, revenir à l'état d'avant, journal ; le guide d'origine n'est jamais modifié.
+- Réalignement : écarts constatés avec preuves (zone, foyer, quête manquante, déjà fait, niveau, vol non confirmé…), trois options classées par un score expliqué, trajet de rattrapage par liaisons vérifiées seulement, reprise revalidée, restauration ; stratégie au choix (strict, réalignement, optimisé IA).
+- Outils hors jeu (Python) : validation, préparation et fragmentation de packs, conversion d'itinéraires, traductions, registre d'adaptateurs pour fichiers protégés avec profil fictif de test (aucune compatibilité avec un fichier réel revendiquée avant recette). Schémas JSON publiés.
+- Options en listes déroulantes ; nouvelle section « Guides (moteur 2.0) ». Diagnostic : état du moteur.
+- Correctif trouvé par les tests de charge : l'analyse découpée d'un gros pack ne s'interrompt plus (Lua 5.1).
+
 ## 1.7.8 — novembre 2026
 - Plusieurs cibles : un bouton « Cibler » par nom, les uns sous les autres sous le cadre de suivi (4 au plus), au lieu d'un seul bouton qui passait d'un nom à l'autre. Chaque bouton cible son propre PNJ ou monstre et pose son propre marqueur (le marqueur choisi, puis les suivants : étoile, cercle, losange, triangle) ; l'icône du marqueur est affichée sur le bouton.
 - Raccourcis clavier pour les cibles 2, 3 et 4 (Échap > Options > Raccourcis > Shadsun Quest Export), en plus de la première.

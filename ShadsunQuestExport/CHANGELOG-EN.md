@@ -1,5 +1,19 @@
 # Changelog — Shadsun Quest Export
 
+## 2.0.0 — December 2026
+Standalone guide engine. No guide is included: the library is empty on install and everyone imports their own packs.
+- Uncapped library: no more 30-guide limit or automatic removal; folders and sub-folders, breadcrumb, search (title, zone, quest number, NPC), dropdown filters and sorting, favourites, recent, archive, virtualised list, deletion always confirmed.
+- Lossless migration of existing guides (stable IDs, recovery copy, active guide and pause kept).
+- Native #SQE-GUIDE-PACK v1 pack import by paste: strict JSON, full preview, explicit conflict choice, fragments in any order, quarantine, atomic import, chunked analysis.
+- Execution engine: multi-action steps, precise quest objectives, ternary conditions (unknown is never assumed), prerequisites and cross-guide dependencies, persistent objectives and groups, optional steps, bounded loops, transitions; reaching a point never completes a quest. Tracker: checked actions, counters, block reason, "Done" and "Skip…".
+- Languages: FR, EN or bilingual packs, source-language fallback, NPC names in the client language, translations added later without touching progress (#SQE-PACK-TEXTS v1, localize_pack.py).
+- AI export v2 (#SQE-EXPORT v2): quick, extended or full targeted, seven request types, explicit unknowns, prerequisite closure, realignment diagnosis. The v1 text export remains.
+- Reversible AI patches (#SQE-GUIDE-PATCH v1): strict local validation, preview, apply on click, undo, redo, back to previous state, journal; the original guide is never modified.
+- Realignment: gaps with evidence, three options ranked by an explained score, catch-up route through verified links only, revalidated resume, restore; strategy choice (strict, realign, AI-optimised).
+- Offline tools (Python): pack validation, preparation and fragments, route conversion, translations, adapter registry for protected files with a fictional test profile (no compatibility with a real file claimed before acceptance). Published JSON schemas.
+- Options use dropdowns; new "Guides (2.0 engine)" section. Diagnostic: engine status.
+- Fix found by load tests: chunked analysis of a big pack no longer stops (Lua 5.1).
+
 ## 1.7.8 — November 2026
 - Several targets: one Target button per name, stacked under the tracker (up to 4), each with its own raid marker shown on the button.
 - Key bindings for targets 2, 3 and 4.

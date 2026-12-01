@@ -1,4 +1,4 @@
-SHADSUN QUEST EXPORT 1.7.8
+SHADSUN QUEST EXPORT 2.0.0
 Créé par Shadsun
 World of Warcraft: Forever 1.60.1 (interface 16001)
 
@@ -6,7 +6,8 @@ INSTALLATION
 1. Quitte WoW. Décompresse le ZIP et remplace le dossier ShadsunQuestExport
    dans World of Warcraft/_forever_/Interface/AddOns.
 2. Garde le dossier WTF pour conserver l'historique et les relevés existants.
-3. Relance WoW. La bannière indique v1.7.3. Tape /shadsun pour l'aide.
+3. Relance WoW. La bannière indique v2.0.0. Tape /shadsun pour l'aide.
+   Tes guides existants sont repris automatiquement, sans limite de nombre.
 Facultatif : QuestieDB (positions des quêtes) et TomTom (flèche).
 
 FENÊTRE
@@ -44,14 +45,28 @@ ITINÉRAIRE
 7. Bouton « Cibler » sous le cadre de suivi (ou raccourci) : cible le PNJ ou
    le monstre de l'étape quand tu cliques et pose un marqueur (Options).
    Mis à jour hors combat.
+8. Les étapes déjà faites sont sautées ; « Ensuite : » montre les suivantes.
 9. Pause : la flèche revient à Questie ou à ton repère précédent ; Reprendre
    la remet sur l'étape. Le cadre de suivi s'agrandit dans les deux sens.
-8. Les étapes déjà faites sont sautées ; « Ensuite : » montre les suivantes.
 
-GUIDES
-Onglet Guides : tes itinéraires enregistrés (30 par personnage), avec leur
-avancement. Reprendre, Voir les étapes, Renommer, Dupliquer, Copier le
-guide, Supprimer. Double-clic sur un guide pour le reprendre.
+GUIDES (MOTEUR 2.0)
+Aucun guide n'est inclus : la bibliothèque est vide à l'installation.
+Onglet Guides, six sous-onglets :
+- Bibliothèque : guides personnels, partagés et guides de packs, sans
+  limite de nombre ; dossiers, recherche (titre, zone, n° de quête, PNJ),
+  filtres, favoris, archives. Suppression toujours confirmée.
+- Aperçu : toutes les étapes d'un guide de pack, point de reprise.
+- Importer : coller un pack (#SQE-GUIDE-PACK v1), ses fragments dans
+  n'importe quel ordre, une traduction ou un patch. Un fichier se prépare
+  hors jeu avec tools/prepare_pack.py (dépôt GitHub).
+- Export IA : demande et niveau au choix, puis Ctrl+C dans ton IA.
+- Patchs : coller la réponse de l'IA, vérifier l'aperçu, appliquer,
+  annuler, rétablir ; le guide d'origine n'est jamais modifié.
+- Réalignement : écarts constatés, trois options de reprise, trajet de
+  rattrapage par liaisons vérifiées seulement, Restaurer.
+Cadre de suivi d'un guide de pack : « Fait » (second clic pour confirmer
+ce que le jeu n'a pas observé) et « Passer… » avec un motif.
+Guide complet : docs/GUIDE-UTILISATEUR.md sur GitHub.
 
 DEMANDER LA SUITE À L'IA
 Bouton dans Export et Itinéraire, ou /shadsun suite : la consigne, ton
@@ -60,7 +75,8 @@ Raccourcis : Échap > Options > Raccourcis > Shadsun Quest Export.
 
 COMMANDES
 /shadsun export · resume · complet · route · suivant · precedent · stop
-/shadsun consigne · options · lang fr|en|auto · diag
+/shadsun guides · bibliotheque · importer · fait · passer · realigner
+/shadsun ia · patch · consigne · options · lang fr|en|auto · diag
 
 LANGUE
 Automatique selon la langue du jeu, ou au choix dans Options (puis

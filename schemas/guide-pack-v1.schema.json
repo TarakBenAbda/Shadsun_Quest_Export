@@ -88,19 +88,13 @@
   },
   "integrity": {
    "type": "object",
+   "description": "Empreintes SHA-256 de la forme canonique (topologie sans texts, integrity ni localizationRevision ; textes). Vérifiées à l'import.",
    "properties": {
-    "algorithm": {
-     "const": "sha256-canonical-v1"
-    },
-    "topology": {
+    "topologyHash": {
      "type": "string",
      "pattern": "^[0-9a-f]{64}$"
     },
-    "texts": {
-     "type": "string",
-     "pattern": "^[0-9a-f]{64}$"
-    },
-    "content": {
+    "textsHash": {
      "type": "string",
      "pattern": "^[0-9a-f]{64}$"
     }

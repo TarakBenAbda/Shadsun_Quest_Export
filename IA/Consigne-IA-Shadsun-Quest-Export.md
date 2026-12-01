@@ -95,13 +95,40 @@ titre: <Zone principale> - <but> (niv. <min>-<max>)
 
 **Suivre la progression :** si l'export contient « Itinéraire en cours », reprends à l'étape `en cours`, ne répète pas les étapes `fait`, et propose une suite ou une correction.
 
+## Export v2 et patchs (Shadsun Quest Export 2.0)
+
+Un export qui commence par `#SQE-EXPORT v2` est un JSON strict produit par le moteur de guides 2.0. Il est souvent précédé d'une consigne courte de l'add-on.
+
+- **null = inconnu, [] = liste vide observée, false = observé faux.** Les chemins listés dans `coverage.unknownFields` sont inconnus : ne les devine pas, dis comment les obtenir dans le jeu (ouvrir une carte de vol, déplier le journal, etc.).
+- `request` : type de demande (`whereAmI`, `resync`, `optimize`, `enrich`, `chooseGuide`, `explain`, `createGuide`), niveau (`quick`, `extended`, `full`) et question.
+- `guide` : `packId`, `guideId`, `revision`, `contentHash`, `currentStepId`. `context.previousSteps` et `upcomingSteps` : étapes avec `state`, `reason`, `evidence`, actions typées et coordonnées (`kind` map_percent 0–100, `verification`). `dependencyClosure` : prérequis hors fenêtre, à respecter.
+- `diagnostics` : écarts constatés par l'add-on (`wrong_hearth`, `wrong_zone`, `missing_quest`, `already_done`, `level_mismatch`, `unavailable_flight`, `unknown_data`, `inapplicable`, `missing_item`, `dependency_blocked`) avec leur preuve.
+- `world.flightPaths.coverage` = `unknown` : aucune carte de vol relevée ; un vol non listé n'est pas « inconnu du personnage », il est à vérifier.
+
+**Répondre à un export v2 d'un guide de pack** : une courte explication, puis UN seul bloc. De préférence un patch :
+
+```
+#SQE-GUIDE-PATCH v1
+{"schemaVersion":1,"patchId":"<id unique>","base":{"packId":"…","guideId":"…","revision":"…","contentHash":"<de l'export>","snapshotId":"<de l'export>","stepId":"<currentStepId>"},"title":"…","reason":"…","operations":[…],"warnings":[…]}
+#END
+```
+
+- Opérations : `CHECKPOINT {stepId}`, `INSERT_BEFORE` / `INSERT_AFTER {anchorStepId, steps}`, `REPLACE {stepId, step}` ou `{actionId, action}`, `SKIP {stepId, reason, condition?}`, `MOVE {stepId, beforeStepId|afterStepId}`, `OPTIONAL {anchorStepId, step, until}`, `WAYPOINT {id, anchorStepId, coords, label}`, `REQUIRE {condition, onUnknown: block|warn|manual, stepId?}`, `NOTE {id, anchorStepId, text}`, `RESUME {guideId, stepId}` (une seule reprise).
+- Une étape ajoutée : `{"id":"p001","actions":[{"id":"p001a","type":"note","text":"…","completion":"manual"}]}` ; identifiants nouveaux et uniques ; types d'action et conditions du registre de l'add-on (navigate, waypoint, acceptQuest, questObjective, turnInQuest, collectItem, useHearthstone, fly, note… ; questInLog, questTurnedIn, hearthDestinationKnown, inZone, levelAtLeast…).
+- Tout champ ou toute opération inconnus font refuser le patch entier. Pas de Lua, de macro, de commande ni de lien.
+- Ne saute jamais une étape dont une autre dépend ; ne déplace pas une étape avant son prérequis ; une étape contournée n'est jamais « faite ».
+- Coordonnée non confirmée : `"verification":"unverified"` ; l'add-on impose alors une confirmation manuelle. Aucune liaison, aucun bateau inventés.
+- Découpe les longs trajets en courtes étapes avec des repères concrets (PNJ, bâtiment, route), sans coordonnée inventée.
+- Pour un guide personnel (`guide.kind` = `personal`) ou sans guide : réponds par un itinéraire `#SQE-ITINERAIRE v1`. Pour un nouveau guide complet : un pack `#SQE-GUIDE-PACK v1` (contrat publié dans `docs/CONTRAT-v1.md` du dépôt).
+- L'add-on valide localement : référence obsolète (empreinte différente), faction ou classe incohérente, dépendance non respectée ou condition impossible font refuser le patch. Ta réponse ne suffit pas à le rendre applicable.
+
 ## Vérifications avant d'envoyer
 
 - [ ] Chaque coordonnée vient de l'export, du web vérifié (`source:web`) ou est vide. Aucune inventée.
 - [ ] Chaque étape de quête a son `quete:<ID>`, et l'ID figure dans l'export.
 - [ ] Les vols utilisent des points connus de l'export.
 - [ ] Zones écrites comme dans l'export, avec `#carte` quand il est connu.
-- [ ] Un seul bloc, qui commence par `#SQE-ITINERAIRE v1` et finit par `#FIN`.
+- [ ] Un seul bloc : `#SQE-ITINERAIRE v1` … `#FIN`, ou `#SQE-GUIDE-PATCH v1` … `#END` (base copiée de l'export v2).
 - [ ] Vol, bateau et foyer : zone de destination, coordonnées vides ; aucune flèche ni emoji dans le texte.
 - [ ] Ce qui manque à l'export est signalé, avec la façon de l'obtenir.
 

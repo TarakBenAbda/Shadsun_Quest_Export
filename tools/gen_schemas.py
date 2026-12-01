@@ -158,10 +158,10 @@ def pack_schema():
                       "additionalProperties": {"type": "object", "additionalProperties": {"type": "string"}}},
             "guides": {"type": "array", "minItems": 1, "items": ref("guide")},
             "transport": {"type": "array", "items": ref("transportLink")},
-            "integrity": {"type": "object", "properties": {"algorithm": {"const": "sha256-canonical-v1"},
-                                                           "topology": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-                                                           "texts": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-                                                           "content": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}},
+            "integrity": {"type": "object", "description": "Empreintes SHA-256 de la forme canonique (topologie sans texts, "
+                          "integrity ni localizationRevision ; textes). Vérifiées à l'import.",
+                          "properties": {"topologyHash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                                         "textsHash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}},
             "extensions": {"type": "object"}},
         "$defs": defs,
     }

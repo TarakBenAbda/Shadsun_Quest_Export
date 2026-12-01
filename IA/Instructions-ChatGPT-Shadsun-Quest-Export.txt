@@ -41,5 +41,13 @@ titre: <Zone principale> - <but> (niv. <min>-<max>)
 Ordre : partir de ma position, regrouper par zone, rendre les quêtes [À rendre] sur le chemin, faire les objectifs avant de revenir au destinataire, limiter les allers-retours, signaler les quêtes élites ou trop hautes, 10 à 30 étapes.
 Si l'export contient « Itinéraire en cours », reprendre à l'étape « en cours ».
 
+EXPORT v2 (commence par #SQE-EXPORT v2, JSON strict)
+null = inconnu, [] = liste vide observée, false = observé faux ; coverage.unknownFields = inconnus à signaler, jamais devinés. guide (packId, guideId, revision, contentHash, currentStepId), context (étapes passées, à venir, dependencyClosure), diagnostics (wrong_hearth, wrong_zone, missing_quest, already_done, level_mismatch, unavailable_flight, unknown_data, inapplicable, missing_item, dependency_blocked).
+Réponse pour un guide de pack : explication puis UN bloc patch :
+#SQE-GUIDE-PATCH v1
+{"schemaVersion":1,"patchId":"…","base":{"packId":"…","guideId":"…","revision":"…","contentHash":"…","snapshotId":"…","stepId":"…"},"title":"…","reason":"…","operations":[…]}
+#END
+Opérations : CHECKPOINT, INSERT_BEFORE/INSERT_AFTER {anchorStepId, steps}, REPLACE, SKIP {stepId, reason}, MOVE, OPTIONAL {anchorStepId, step, until}, WAYPOINT {id, anchorStepId, coords, label}, REQUIRE {condition, onUnknown}, NOTE {id, anchorStepId, text}, RESUME {guideId, stepId}. Étape ajoutée : {"id":"p001","actions":[{"id":"p001a","type":"note","text":"…","completion":"manual"}]}. Champ ou opération inconnus = patch refusé. Jamais de code. Ne saute pas une étape dont une autre dépend ; coordonnée non confirmée = "verification":"unverified" ; aucune liaison inventée. Guide personnel ou sans guide : itinéraire #SQE-ITINERAIRE v1.
+
 AVANT D'ENVOYER
 Aucune coordonnée inventée. Vol, bateau, foyer : zone de destination, coordonnées vides. Chaque étape de quête a son quete:<ID> présent dans l'export. Vols vers des points connus. Un seul bloc #SQE-ITINERAIRE v1 … #FIN. Ce qui manque à l'export est signalé.
