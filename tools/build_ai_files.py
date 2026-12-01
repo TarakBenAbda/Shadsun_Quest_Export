@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # =============================================================================
-# Shadsun Quest Export — src/tools/build_ai_files.py
+# Shadsun Quest Export — tools/build_ai_files.py
 # Auteur : Tarak Ben Abda – novembre 2026
 # FR : Fabrique, à partir du skill Claude (IA/wow-forever-coach/SKILL.md) :
 #        - IA/wow-forever-coach.skill : le skill empaqueté pour Claude (zip) ;
@@ -14,14 +14,14 @@
 # EN : Builds the packaged Claude skill and the generic AI prompt from
 #      IA/wow-forever-coach/SKILL.md (single source). "--check" fails when
 #      they are out of date (used by the GitHub tests).
-# Usage : python3 src/tools/build_ai_files.py [--check]
+# Usage : python3 tools/build_ai_files.py [--check]
 # =============================================================================
 import io
 import os
 import sys
 import zipfile
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 IA = os.path.join(ROOT, "IA")
 SKILL_DIR = "wow-forever-coach"
 SKILL_MD = os.path.join(IA, SKILL_DIR, "SKILL.md")
@@ -92,7 +92,7 @@ def main():
             problems.append("IA/Consigne-IA-Shadsun-Quest-Export.md")
         if problems:
             print("Pas à jour par rapport à SKILL.md : " + ", ".join(problems))
-            print("Relancer : python3 src/tools/build_ai_files.py")
+            print("Relancer : python3 tools/build_ai_files.py")
             return 1
         print("Résultat : fichiers pour les IA à jour (skill Claude et consigne générique).")
         return 0

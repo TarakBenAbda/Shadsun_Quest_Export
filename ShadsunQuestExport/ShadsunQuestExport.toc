@@ -16,7 +16,12 @@ Data.lua
 Diagnostics.lua
 GuideEngine\Json.lua
 GuideEngine\Sha256.lua
+GuideEngine\RegistryData.lua
+GuideEngine\Schema.lua
+GuideEngine\Texts.lua
 GuideEngine\Store.lua
+GuideEngine\Registry.lua
+GuideEngine\Import.lua
 Questie.lua
 Travel.lua
 Professions.lua

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "packId": "example.synthetic",
+  "revision": "1",
+  "game": "FOREVER",
+  "sourceLocale": "frFR",
+  "metadata": {
+    "title": "Pack de test fictif",
+    "author": "SQE tests",
+    "testOnly": true
+  },
+  "texts": {
+    "frFR": {
+      "guide.title": "Guide fictif",
+      "action.note": "Confirmer manuellement cette étape de test."
+    },
+    "enUS": {
+      "guide.title": "Fictional guide",
+      "action.note": "Manually confirm this test step."
+    }
+  },
+  "guides": [
+    {
+      "guideId": "demo",
+      "titleKey": "guide.title",
+      "steps": [
+        {
+          "id": "s1",
+          "order": 1,
+          "eligibility": {
+            "op": "all",
+            "args": []
+          },
+          "prerequisites": [],
+          "parallel": {
+            "kind": "none"
+          },
+          "optional": false,
+          "completion": {
+            "op": "all",
+            "actionIds": [
+              "a1"
+            ]
+          },
+          "actions": [
+            {
+              "id": "a1",
+              "type": "note",
+              "textKey": "action.note",
+              "completion": "manual"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
