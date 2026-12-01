@@ -44,6 +44,7 @@ jobs:
           lua5.1 run_tests.lua
           sh check_globals.sh
           python3 check_traductions.py
+          python3 ../tools/build_ai_files.py --check
 
   publier:
     name: Page de version
@@ -58,7 +59,7 @@ jobs:
           ZIP="Shadsun_Quest_Export_v${V}_WoW_Forever.zip"
           mkdir -p sortie
           zip -q -r -X "sortie/$ZIP" ShadsunQuestExport
-          cp src/docs/Instructions-ChatGPT-Shadsun-Quest-Export.txt sortie/
+          cp IA/wow-forever-coach.skill IA/Instructions-ChatGPT-Shadsun-Quest-Export.txt IA/Consigne-IA-Shadsun-Quest-Export.md sortie/
           cd sortie
           python3 - "$V" "$ZIP" <<'PY'
           import hashlib, json, sys
@@ -73,7 +74,7 @@ jobs:
         run: |
           V=$(sed -n 's/^## Version: *//p' ShadsunQuestExport/ShadsunQuestExport.toc | tr -d '\r')
           awk 'NR>1 && /^## /{n++} n==1{print} n==2{exit}' ShadsunQuestExport/CHANGELOG.md > notes.md
-          printf '\n---\nInstallation : décompressez le zip dans `World of Warcraft\\_forever_\\Interface\\AddOns\\` (dossier `ShadsunQuestExport`), puis relancez le jeu. Instructions du projet ChatGPT : `Instructions-ChatGPT-Shadsun-Quest-Export.txt`.\n' >> notes.md
+          printf '\n---\nInstallation : décompressez le zip dans `World of Warcraft\\_forever_\\Interface\\AddOns\\` (dossier `ShadsunQuestExport`), puis relancez le jeu. Fichiers pour les IA : `wow-forever-coach.skill` (Claude), `Instructions-ChatGPT-Shadsun-Quest-Export.txt` (projet ChatGPT), `Consigne-IA-Shadsun-Quest-Export.md` (toute autre IA).\n' >> notes.md
           if [ -f ShadsunQuestExport/CHANGELOG-EN.md ] && grep -q "^## $V" ShadsunQuestExport/CHANGELOG-EN.md; then
             printf '\n---\n\n### English\n\n' >> notes.md
             awk 'NR>1 && /^## /{n++} n==1{print} n==2{exit}' ShadsunQuestExport/CHANGELOG-EN.md >> notes.md

@@ -6,7 +6,7 @@ A **World of Warcraft Forever** add-on (English and French interface) that expor
 
 Created by Shadsun (Tarak Ben Abda).
 
-<p align="center"><img src="src/docs/logo.png" width="128" alt="Shadsun Quest Export logo"></p>
+<p align="center"><img src="src/docs/logo.png" width="220" alt="Shadsun Quest Export logo"></p>
 
 ## What the add-on does
 
@@ -26,9 +26,13 @@ Created by Shadsun (Tarak Ben Abda).
 
 ## Using it with an AI
 
-- **ChatGPT**: create a project and paste [these instructions](src/docs/Instructions-ChatGPT-Shadsun-Quest-Export.txt) into its instructions (French text; the add-on and the AI handle both languages).
-- **Claude**: add the [wow-forever-coach skill](src/docs/skill-wow-forever-coach-SKILL.md).
-- **Any other AI**: the "AI instructions" button in the add-on gives a text to paste at the start of the conversation.
+The [`IA`](IA) folder holds one file per kind of AI (French text; the AI answers in your language and the add-on reads both route formats):
+
+- **Claude**: [`wow-forever-coach.skill`](IA/wow-forever-coach.skill), to add in Claude's settings, in the skills section.
+- **ChatGPT**: [`Instructions-ChatGPT-Shadsun-Quest-Export.txt`](IA/Instructions-ChatGPT-Shadsun-Quest-Export.txt), to paste into a ChatGPT project's instructions.
+- **Any other AI**: [`Consigne-IA-Shadsun-Quest-Export.md`](IA/Consigne-IA-Shadsun-Quest-Export.md), to paste at the start of the conversation or into its custom instructions. The "AI instructions" button in the add-on gives a shorter version.
+
+These files are also attached to every release.
 
 Documentation: [changelog](ShadsunQuestExport/CHANGELOG-EN.md) · [French changelog](ShadsunQuestExport/CHANGELOG.md).
 
@@ -44,7 +48,7 @@ Add-on **World of Warcraft Forever** (interface en français et en anglais) qui 
 
 Créé par Shadsun (Tarak Ben Abda).
 
-<p align="center"><img src="src/docs/logo.png" width="128" alt="Logo Shadsun Quest Export"></p>
+<p align="center"><img src="src/docs/logo.png" width="220" alt="Logo Shadsun Quest Export"></p>
 
 ## Ce que fait l'add-on
 
@@ -71,9 +75,13 @@ Créé par Shadsun (Tarak Ben Abda).
 
 ## Utilisation avec une IA
 
-- **ChatGPT** : crée un projet et colle [ces instructions](src/docs/Instructions-ChatGPT-Shadsun-Quest-Export.txt) dans ses instructions.
-- **Claude** : ajoute le [skill wow-forever-coach](src/docs/skill-wow-forever-coach-SKILL.md).
-- **Toute autre IA** : le bouton « Consigne pour l'IA » de l'add-on donne un texte à coller au début de la conversation.
+Le dossier [`IA`](IA) contient un fichier par type d'IA :
+
+- **Claude** : [`wow-forever-coach.skill`](IA/wow-forever-coach.skill), à ajouter dans les paramètres de Claude, section des skills.
+- **ChatGPT** : [`Instructions-ChatGPT-Shadsun-Quest-Export.txt`](IA/Instructions-ChatGPT-Shadsun-Quest-Export.txt), à coller dans les instructions d'un projet ChatGPT.
+- **Toute autre IA** : [`Consigne-IA-Shadsun-Quest-Export.md`](IA/Consigne-IA-Shadsun-Quest-Export.md), à coller au début de la conversation ou dans ses instructions personnalisées. Le bouton « Consigne pour l'IA » de l'add-on en donne une version courte.
+
+Ces fichiers sont aussi joints à chaque page de version.
 
 Documentation : [journal des modifications](ShadsunQuestExport/CHANGELOG.md) · [lisez-moi de l'add-on](ShadsunQuestExport/LISEZ-MOI.txt).
 
@@ -84,4 +92,5 @@ Licence : GPL v3. Les noms de zones (anglais et français) sont générés à pa
 ## Développement
 
 - Tests hors jeu (client simulé, Lua 5.1) : `cd src/tests && lua5.1 run_tests.lua && sh check_globals.sh && python3 check_traductions.py`. Ils tournent aussi sur GitHub à chaque modification.
+- Fichiers pour les IA : la source est `IA/wow-forever-coach/SKILL.md`. Après l'avoir modifiée, lancer `python3 src/tools/build_ai_files.py` : il refait le `.skill` et la consigne générique. Les tests sur GitHub échouent si ces fichiers ne sont pas à jour.
 - Publication : onglet « Actions » > « Publier une version » > « Run workflow ». La version publiée est celle de `ShadsunQuestExport.toc` ; la page de version contient le zip de l'add-on et `sqe-version.json` (version et empreinte SHA-256), destiné à l'application de mise à jour.

@@ -28,3 +28,4 @@ jobs:
           lua5.1 run_tests.lua | tee resultats_bruts.txt
           sh check_globals.sh
           python3 check_traductions.py
+          python3 ../tools/build_ai_files.py --check
