@@ -308,13 +308,23 @@ local function afterChange(announce)
 end
 
 -- Regroupe les événements en rafale. / Coalesces bursts of events.
-function Runtime.OnEvent()
+local zoneChanged = false
+function Runtime.OnEvent(event)
     if not data().activeGuide or data().activeGuide.kind ~= "pack" then return end
+    if event == "ZONE_CHANGED_NEW_AREA" then zoneChanged = true end
     if addon.Nav.IsPaused() or pending then return end
     pending = true
     local function run()
         pending = false
-        if Runtime.Ensure() then afterChange() end
+        if Runtime.Ensure() then
+            afterChange()
+            -- Écart au guide après un changement de zone. / Drift after a zone change.
+            if zoneChanged and addon.Resync then
+                local ok, err = pcall(addon.Resync.CheckDrift)
+                if not ok then addon.recordError("Resync", err) end
+            end
+        end
+        zoneChanged = false
     end
     if C_Timer and C_Timer.After then C_Timer.After(0.3, run) else run() end
 end

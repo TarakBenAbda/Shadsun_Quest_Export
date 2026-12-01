@@ -449,7 +449,12 @@ function AI.Build(opts)
     local settings = addon.settings()
     local modes = type(settings.guideModes) == "table" and settings.guideModes or {}
     local diagnostics = {}
-    for _, d in ipairs(opts.diagnostics or {}) do diagnostics[#diagnostics + 1] = d end
+    local source = opts.diagnostics
+    if source == nil and requestType == "resync" and state and addon.Resync then
+        local ok, result = pcall(addon.Resync.Analyze)
+        if ok and result.ok then source = addon.Resync.Diagnostics(result) end
+    end
+    for _, d in ipairs(source or {}) do diagnostics[#diagnostics + 1] = d end
     local version, build = read(GetBuildInfo)
     local id = snapshotId()
     local catalogue = {}

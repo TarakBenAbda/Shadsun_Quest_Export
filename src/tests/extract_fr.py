@@ -35,6 +35,10 @@ add("Continent indéterminé")
 src = open(root + "/GuideEngine/Runtime.lua", encoding="utf-8").read()
 m = re.search(r'local STATE_LABELS = \{(.*?)\}', src, re.S)
 for s in re.findall(r'= "([^"]+)"', m.group(1)): add(s)
+src = open(root + "/GuideEngine/Resync.lua", encoding="utf-8").read()
+for name in ("Resync.GAP_LABELS", "local MODE_LABELS"):
+    m = re.search(re.escape(name) + r' = \{(.*?)\}', src, re.S)
+    for s in re.findall(r'= "([^"]+)"', m.group(1)): add(s)
 src = open(root + "/AI/ContextBuilder.lua", encoding="utf-8").read()
 for name in ("AI.REQUESTS", "AI.MODES"):
     m = re.search(re.escape(name) + r' = \{(.*?)\n\}', src, re.S) or re.search(re.escape(name) + r' = \{(.*?)\}\}', src, re.S)

@@ -192,7 +192,9 @@ function V.Validate(patch, opts)
     local view = target.loaded.view
     -- Instantané et position / snapshot and position
     local last = addon.characterData().lastAIExport
-    if base.snapshotId == nil then
+    if opts.localPlan then
+        -- Plan calculé localement à l'instant : pas d'instantané d'IA. / Local plan.
+    elseif base.snapshotId == nil then
         report:warn("$.base.snapshotId", "no_snapshot", T("Patch sans instantané : vérifie qu'il correspond à ta situation actuelle."))
         report.needsRevalidation = true
     elseif not last or last.snapshotId ~= base.snapshotId then
