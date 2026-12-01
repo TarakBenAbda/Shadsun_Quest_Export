@@ -394,8 +394,10 @@ end
 -- -----------------------------------------------------------------------------
 -- Pack complet / whole pack
 -- -----------------------------------------------------------------------------
-function Schema.ValidatePack(pack)
+-- yieldEvery : pause toutes les N étapes (analyse découpée, dans une coroutine).
+function Schema.ValidatePack(pack, yieldEvery)
     local report = newReport()
+    if yieldEvery and coroutine.running() then report.yieldEvery = yieldEvery end
     if not isObject(pack) then report:error("$", "bad_type", "objet JSON attendu"); return report end
     if pack.schemaVersion ~= 1 then report:error("$.schemaVersion", "unsupported_version", "schemaVersion 1 attendu") end
     if not isString(pack.packId) or not pack.packId:match(ID_PATTERN) or #pack.packId > 128 then report:error("$.packId", "bad_id", "packId invalide") end
@@ -507,6 +509,7 @@ function Schema.ValidatePack(pack)
                 end
                 for s, step in ipairs(guide.steps) do
                     checkStep(report, step, gpath .. ".steps[" .. (s - 1) .. "]", ctx)
+                    if report.yieldEvery and s % report.yieldEvery == 0 then coroutine.yield() end
                 end
                 info.steps = #guide.steps
                 local cycle = findCycle(guide, labelsToSteps)
@@ -598,8 +601,9 @@ Schema.TOPOLOGY_OMIT = {texts = true, integrity = true, localizationRevision = t
 
 -- yieldEvery : rend la main pendant le calcul (analyse découpée). / Chunked hashing.
 function Schema.Hashes(pack, yieldEvery)
-    local topology = Json.Encode(pack, Schema.TOPOLOGY_OMIT)
-    local texts = Json.Encode(pack.texts or Json.NewObject())
+    local items = yieldEvery and 3000 or nil
+    local topology = Json.Encode(pack, Schema.TOPOLOGY_OMIT, items)
+    local texts = Json.Encode(pack.texts or Json.NewObject(), nil, items)
     if not topology or not texts then return nil end
     local function sha(text) return addon.Sha256.Hex(text, yieldEvery) end
     local hashes = {topology = sha(topology), texts = sha(texts)}

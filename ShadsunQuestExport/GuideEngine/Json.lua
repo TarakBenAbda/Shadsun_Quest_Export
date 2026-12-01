@@ -112,7 +112,7 @@ end
 
 function Decoder:tick()
     self.count = self.count + 1
-    if self.yield and self.count % 4000 == 0 and coroutine.running() then coroutine.yield() end
+    if self.yield and self.count % 2000 == 0 and coroutine.running() then coroutine.yield() end
 end
 
 local escapes = {["\""] = "\"", ["\\"] = "\\", ["/"] = "/", b = "\b", f = "\f", n = "\n", r = "\r", t = "\t"}
@@ -328,8 +328,14 @@ function Json.FormatNumber(value)
     return format("%.17g", value)
 end
 
+local encodeYield -- nombre d'éléments entre deux pauses / items between pauses
+local encodeCount = 0
 local function encode(value, out, depth)
     if depth > 200 then error("structure trop profonde", 0) end
+    if encodeYield then
+        encodeCount = encodeCount + 1
+        if encodeCount % encodeYield == 0 then coroutine.yield() end
+    end
     local kind = type(value)
     if value == Json.null or value == nil then out[#out + 1] = "null"
     elseif kind == "boolean" then out[#out + 1] = value and "true" or "false"
@@ -366,7 +372,9 @@ end
 
 -- Json.Encode(value, omit) : texte canonique. omit = {clé = true} retire des
 -- clés du niveau supérieur (empreintes). / omit drops top-level keys.
-function Json.Encode(value, omit)
+-- yieldEvery : rend la main tous les N éléments (dans une coroutine), comme
+-- Json.Decode. / yieldEvery: pauses every N items inside a coroutine.
+function Json.Encode(value, omit, yieldEvery)
     if omit and type(value) == "table" and not Json.IsArray(value) then
         local copy = setmetatable({}, Json.OBJECT)
         for key, item in pairs(value) do
@@ -375,7 +383,26 @@ function Json.Encode(value, omit)
         value = copy
     end
     local out = {}
-    local ok, err = pcall(encode, value, out, 1)
+    local ok, err
+    if yieldEvery and coroutine.running() then
+        local co = coroutine.create(function()
+            encodeYield, encodeCount = yieldEvery, 0
+            encode(value, out, 1)
+        end)
+        ok, err = coroutine.resume(co)
+        while ok and coroutine.status(co) ~= "dead" do
+            encodeYield = nil
+            coroutine.yield()
+            encodeYield = yieldEvery
+            ok, err = coroutine.resume(co)
+        end
+        encodeYield = nil
+    else
+        local saved = encodeYield
+        encodeYield = nil
+        ok, err = pcall(encode, value, out, 1)
+        encodeYield = saved
+    end
     if not ok then return nil, err end
     return concat(out)
 end

@@ -201,17 +201,19 @@ function Import.Cancel(id) transactions[id] = nil end
 function Import.AnalyzePack(pack, jsonText, opts)
     local tx = newTx("pack")
     tx.pack = pack
-    local report = Schema.ValidatePack(pack)
+    local chunked = opts and opts.yield
+    local report = Schema.ValidatePack(pack, chunked and 1000 or nil)
+    report.yieldEvery = nil
     tx.report = report
     if report.ok then
-        tx.hashes = Schema.Hashes(pack, opts and opts.yield and 65536 or nil)
+        tx.hashes = Schema.Hashes(pack, opts and opts.yield and 4096 or nil)
         if not tx.hashes then report:error("$", "encode_failed", T("Forme canonique impossible à calculer."))
         else Schema.CheckIntegrity(pack, tx.hashes, report) end
     end
     tx.ok = report.ok
     tx.title = Schema.isObject(pack) and Schema.isString(pack.packId) and packTitle(pack) or "?"
     if not tx.ok then return tx end
-    tx.json = Json.Encode(pack)
+    tx.json = Json.Encode(pack, nil, chunked and 3000 or nil)
     tx.index = Import.BuildIndex(pack, report)
     local library = addon.Store.Library()
     local existing = library.packs[pack.packId]

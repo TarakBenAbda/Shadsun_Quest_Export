@@ -53,10 +53,17 @@ pack = nil
 t0 = os.clock()
 local yields = 0
 local co = coroutine.create(function() return ns.Import.AnalyzeText(text, {yield = true}) end)
+local slice = os.clock()
 local ok, tx = coroutine.resume(co)
-while coroutine.status(co) ~= "dead" do yields = yields + 1; ok, tx = coroutine.resume(co) end
+local longest = os.clock() - slice
+while coroutine.status(co) ~= "dead" do
+    yields = yields + 1
+    slice = os.clock()
+    ok, tx = coroutine.resume(co)
+    longest = math.max(longest, os.clock() - slice)
+end
 local analyzeMs = ms(t0)
-note(("Analyse : %.0f ms en %d tranches (le jeu reprend la main entre deux tranches)"):format(analyzeMs, yields))
+note(("Analyse : %.0f ms en %d tranches, la plus longue %.0f ms (le jeu reprend la main entre deux tranches ; SHA-256 arithmétique du banc)"):format(analyzeMs, yields, longest * 1000))
 check("10 000 étapes : analyse valide, découpée en tranches", ok and tx.ok and tx.preview.steps == 10000 and yields > 10,
     tx and (tx.message or (tx.report and tx.report.errors[1] and tx.report.errors[1].message)))
 t0 = os.clock()
