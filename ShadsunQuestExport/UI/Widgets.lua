@@ -375,7 +375,12 @@ function W.Input(parent, width, hint, onChange, onEnter)
     box:SetTextInsets(6, 6, 0, 0)
     box:SetMaxLetters(120)
     local placeholder = box:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    -- Texte d'aide limité à la case (coupé avec « … » s'il est trop long).
+    -- Hint clamped to the box (truncated with "..." when too long).
     placeholder:SetPoint("LEFT", 6, 0)
+    placeholder:SetPoint("RIGHT", -6, 0)
+    placeholder:SetJustifyH("LEFT")
+    placeholder:SetWordWrap(false)
     placeholder:SetText(hint or "")
     box.placeholder = placeholder
     box:SetScript("OnTextChanged", function(self)

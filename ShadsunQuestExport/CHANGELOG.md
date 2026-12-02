@@ -1,5 +1,8 @@
 # Journal des modifications — Shadsun Quest Export
 
+## 2.0.3 — décembre 2026
+- Bibliothèque : le texte d'aide du champ de recherche est raccourci (« Titre, zone, quête, PNJ… ») et ne déborde plus sur la liste voisine ; tous les textes d'aide des champs restent désormais dans leur case.
+
 ## 2.0.2 — décembre 2026
 - Médaillon de la fenêtre principale agrandi (92 px), à la même taille que dans Shadsun Gold Lens et Shadsun Photo Mode.
 - Installation et mise à jour possibles depuis l'application Shadsun Gold Lens (page Quest Export), avec les fichiers pour l'IA.

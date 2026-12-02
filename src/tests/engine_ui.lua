@@ -64,6 +64,9 @@ ns.Nav.Save(ns.Route.Parse("#SQE-ITINERAIRE v1\ntitre: Pêche personnelle\n1 | a
 ns.ShowGuidesView("library")
 panel.state.mode = "all"; panel.render()
 check("Tout : packs et guide personnel listés", #panel.entries == 5, #panel.entries)
+check("Recherche : texte d'aide court et limité à la case (rien ne déborde sur la liste voisine)",
+    panel.search.placeholder.__point and panel.search.placeholder.__point[1] == "RIGHT"
+    and #(panel.search.placeholder:GetText() or "") <= 30, panel.search.placeholder:GetText())
 panel.search:SetText("900102")
 check("Recherche par numéro de quête", #panel.entries == 1 and panel.entries[1].title == "Guide UI 2")
 panel.search:SetText("marchand fictif3")

@@ -76,7 +76,7 @@ local function buildLibrary(view)
     local newFolder = W.Button(view, T("Nouveau dossier"), function() panel.openName("newFolder", "") end, 110, {small = true})
     newFolder:SetPoint("TOPRIGHT", -MARGIN, -2)
 
-    local search = W.Input(view, 170, T("Rechercher : titre, zone, n° de quête, PNJ"), function(text)
+    local search = W.Input(view, 170, T("Titre, zone, quête, PNJ…"), function(text)
         state.search = text
         panel.render()
     end)

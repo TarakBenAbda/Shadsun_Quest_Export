@@ -1,5 +1,8 @@
 # Changelog — Shadsun Quest Export
 
+## 2.0.3 — December 2026
+- Library: the search box hint is shorter and no longer overflows onto the next dropdown; every field hint now stays inside its box.
+
 ## 2.0.2 — December 2026
 - Main window medallion enlarged (92 px), same size as in Shadsun Gold Lens and Shadsun Photo Mode.
 - Can be installed and updated from the Shadsun Gold Lens app (Quest Export page), with the AI files.
