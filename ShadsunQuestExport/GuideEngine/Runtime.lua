@@ -236,7 +236,17 @@ function Runtime.Evaluate(advance)
     end
     active.selection, active.info = selection, info
     local memo = selection.memo
-    local index = selection.current or #view.steps
+    -- Fin de guide avec objectifs persistants ouverts : dernière étape APPLICABLE au personnage
+    -- (comme la source, qui retire au chargement les étapes filtrées), jamais une étape non applicable.
+    -- End of guide with open persistent objectives: last step applicable to this character.
+    local index = selection.current
+    if not index then
+        index = #view.steps
+        for position = #view.steps, 1, -1 do
+            local state = Engine.StepState(view, record, ctx, view.steps[position].id, memo)
+            if state.state ~= "skipped_inapplicable" then index = position; break end
+        end
+    end
     route.current = index
     record.lastShown = index
     route.finished = selection.finished

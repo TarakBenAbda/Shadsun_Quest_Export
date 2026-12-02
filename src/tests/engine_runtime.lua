@@ -214,3 +214,29 @@ check("Boucle bornée : arrêt après maxIterations, jamais infinie", cur(ns).st
     and (has(lrec.log[1].text, "limite") or has(lrec.log[2] and lrec.log[2].text, "limite")))
 check("Groupe parallèle : les étapes du groupe sont actives ensemble", #route(ns).parallel == 1 and route(ns).parallel[1].stepId == "g2")
 check("Aucune erreur interceptée", errors(ns) == 0, lastError(ns))
+
+block("Fin de guide : dernière étape applicable affichée (persistant ouvert)")
+local ns = boot({extra = function()
+    _G.UnitFactionGroup = function() return "Alliance" end
+    _G.UnitClass = function() return "Guerrier", "WARRIOR" end
+    _G.C_QuestLog = {GetLogIndexForQuestID = function() return nil end, IsQuestFlaggedCompleted = function() return false end,
+        IsComplete = function() return false end, GetQuestObjectives = function() return {} end, GetNumQuestLogEntries = function() return 0, 0 end, GetInfo = function() end}
+end})
+local Af, Of = ns.Json.NewArray, ns.Json.NewObject
+local function noteStep(id, order, extra)
+    local s = Of({id = id, order = order, actions = Af({Of({id = id .. "a", type = "note", textKey = "t"})})})
+    for k, v in pairs(extra or {}) do s[k] = v end
+    return s
+end
+local endPack = Of({schemaVersion = 1, packId = "test.end", revision = "1", game = "FOREVER", sourceLocale = "frFR",
+    texts = Of({frFR = Of({g = "Fin", t = "Étape"})}),
+    guides = Af({Of({guideId = "e", titleKey = "g", steps = Af({
+        noteStep("p1", 1, {parallel = Of({kind = "persistent"}), actions = Af({Of({id = "p1a", type = "acceptQuest", questId = 777, textKey = "t"})})}),
+        noteStep("e1", 2),
+        noteStep("h1", 3, {eligibility = Of({op = "factionIs", faction = "Horde"})})})})})})
+local tx = ns.Import.AnalyzePack(endPack); check("Pack de fin importé", tx.ok and ns.Import.Commit(tx.id, "import").ok)
+ns.Nav.ActivateKey("pack:test.end/e"); M.RunTimers()
+ns.GuideRuntime.Done(); M.RunTimers()
+local infoEnd = ns.GuideRuntime.Info()
+check("Persistant ouvert : guide non terminé, étape affichée = dernière applicable (pas l'étape Horde)",
+    infoEnd and not infoEnd.finished and ns.GuideRuntime.CurrentStepId() == "e1", ns.GuideRuntime.CurrentStepId())
