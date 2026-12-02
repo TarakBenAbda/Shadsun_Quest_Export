@@ -1,5 +1,9 @@
 # Journal des modifications — Shadsun Quest Export
 
+## 2.0.2 — décembre 2026
+- Médaillon de la fenêtre principale agrandi (92 px), à la même taille que dans Shadsun Gold Lens et Shadsun Photo Mode.
+- Installation et mise à jour possibles depuis l'application Shadsun Gold Lens (page Quest Export), avec les fichiers pour l'IA.
+
 ## 2.0.1 — décembre 2026
 - Nouveau logo (boussole-émeraude, Aurelia en aventurière) : icône du bouton de minicarte, icône dans la liste des add-ons (écran de sélection du personnage), grand médaillon en haut à gauche de la fenêtre principale, petite icône sur les fenêtres secondaires. Le portrait d'Aurelia est retiré.
 

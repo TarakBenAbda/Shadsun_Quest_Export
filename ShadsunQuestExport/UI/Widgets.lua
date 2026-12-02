@@ -29,7 +29,7 @@ W.PANEL_BACKDROP = {bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interfa
 -- Add-on logo (Media): 64 px icon, 128 px medallion (main window).
 W.ICON = "Interface\\AddOns\\ShadsunQuestExport\\Media\\icon"
 W.MEDALLION = "Interface\\AddOns\\ShadsunQuestExport\\Media\\medaillon"
-W.MEDALLION_SIZE, W.MEDALLION_X, W.MEDALLION_Y = 76, -22, 34
+W.MEDALLION_SIZE, W.MEDALLION_X, W.MEDALLION_Y = 92, -28, 50
 
 -- Icônes des actions d'itinéraire, livrées avec l'add-on (Media\action_*.tga) :
 -- elles s'affichent quel que soit le client. / Bundled action icons.

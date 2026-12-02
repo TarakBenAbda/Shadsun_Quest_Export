@@ -1,5 +1,9 @@
 # Changelog — Shadsun Quest Export
 
+## 2.0.2 — December 2026
+- Main window medallion enlarged (92 px), same size as in Shadsun Gold Lens and Shadsun Photo Mode.
+- Can be installed and updated from the Shadsun Gold Lens app (Quest Export page), with the AI files.
+
 ## 2.0.1 — December 2026
 - New logo (emerald compass, Aurelia as an adventurer): minimap button icon, icon in the add-on list (character selection screen), large medallion on the top-left corner of the main window, small icon on secondary windows. The Aurelia portrait is removed.
 
