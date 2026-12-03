@@ -57,6 +57,13 @@ function Import.ParseAll(text, opts)
         local header = text:sub(start, lineEnd - 1):gsub("%s+$", "")
         local kind = Import.HEADERS[header]
         local jsonStart
+        if not kind then
+            -- Collage sans retours à la ligne : en-tête collé au JSON. / Paste without line breaks: header glued to JSON.
+            for h, k in pairs(Import.HEADERS) do
+                if text:sub(start, start + #h - 1) == h and text:find("^%s*{", start + #h) then kind, header = k, h; break end
+            end
+            if kind then lineEnd = start + #header - 1 end
+        end
         if kind then
             jsonStart = lineEnd + 1
         elseif header:match("^#SQE%-ITINERAIRE v1") or header:match("^#SQE%-ROUTE v1") then

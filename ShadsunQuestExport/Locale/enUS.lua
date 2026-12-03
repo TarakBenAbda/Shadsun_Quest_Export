@@ -711,6 +711,7 @@ EN["Pack marqué « test » par son auteur."] = "Pack marked “test” by its a
 EN["Données valides ≠ parcours vérifié en jeu : la jouabilité réelle se constate en suivant le guide."] = "Valid data ≠ route verified in game: real playability shows when you follow the guide."
 EN["Pack INVALIDE : rien ne sera importé (%d erreur(s))."] = "INVALID pack: nothing will be imported (%d error(s))."
 EN["Les données lisibles peuvent être mises en quarantaine (non jouables) pour une correction ultérieure."] = "The readable data can be quarantined (not playable) for later correction."
+EN["Texte collé : %d caractères. Clique sur « Analyser »."] = "Pasted text: %d characters. Click “Analyse”."
 EN["Colle ici un pack (#SQE-GUIDE-PACK v1), des fragments (#SQE-PACK-PART v1, dans n'importe quel ordre), une traduction, un patch ou un itinéraire. Un fichier se prépare hors jeu avec tools/prepare_pack.py."] = "Paste a pack here (#SQE-GUIDE-PACK v1), fragments (#SQE-PACK-PART v1, in any order), a translation, a patch or a route. A file is prepared outside the game with tools/prepare_pack.py."
 EN["Nouvelle version (devient la courante)"] = "New version (becomes current)"
 EN["Conserver les deux (garder la courante)"] = "Keep both (keep the current one)"

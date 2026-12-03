@@ -257,6 +257,41 @@ local function buildImport(view)
     area:SetPoint("TOPRIGHT", -(MARGIN - 4), -36)
     area:SetHeight(150)
     importer.box = area.box
+    -- Collage rapide : un gros collage (plusieurs centaines de Ko) dans une zone multiligne gèle le jeu
+    -- pendant la mise en page. Les caractères collés sont mis en mémoire via OnChar ; la zone n'en garde
+    -- qu'un aperçu court (SetMaxBytes). / Fast paste: a huge paste in a multi-line box freezes the client
+    -- during layout. Pasted characters are buffered through OnChar; the box keeps a short preview only.
+    local PREVIEW_BYTES = 2000
+    local buffer, count, stamp = {}, 0, nil
+    importer.pasted = nil
+    local box = area.box
+    if box.SetMaxBytes then box:SetMaxBytes(PREVIEW_BYTES) end
+    local function flush(self)
+        self:SetScript("OnUpdate", nil)
+        local text = table.concat(buffer)
+        buffer, count, stamp = {}, 0, nil
+        if #text >= PREVIEW_BYTES - 1 then
+            -- Collage long : le texte complet est conservé hors de la zone. / Long paste kept outside the box.
+            importer.pasted = text
+            self:ClearFocus()
+            importer.report:SetText(T("Texte collé : %d caractères. Clique sur « Analyser ».", #text))
+        else
+            importer.pasted = nil
+        end
+    end
+    box:SetScript("OnChar", function(self, char)
+        local now = GetTime and GetTime() or 0
+        if stamp ~= now then
+            buffer, count, stamp = {}, 0, now
+            self:SetScript("OnUpdate", flush)
+        end
+        count = count + 1
+        buffer[count] = char
+    end)
+    box:SetScript("OnTextChanged", function(self, userInput)
+        -- Saisie manuelle : le texte affiché redevient la référence. / Manual edit: the box is the reference again.
+        if userInput and stamp == nil and importer.pasted and #(self:GetText() or "") < PREVIEW_BYTES - 1 then importer.pasted = nil end
+    end)
     local report = view:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     report:SetPoint("TOPLEFT", MARGIN, -218)
     report:SetPoint("RIGHT", -MARGIN, 0)
@@ -327,7 +362,8 @@ local function buildImport(view)
     -- Chunked analysis: JSON is read in slices, the game stays responsive.
     function importer.analyze()
         if importer.busy then return end
-        local text = addon.Import.FromEditBox(importer.box:GetText() or "")
+        -- Texte collé en mémoire (collage rapide) ou contenu de la zone. / Buffered paste or box content.
+        local text = importer.pasted or addon.Import.FromEditBox(importer.box:GetText() or "")
         importer.lastText = text
         importer.busy = true
         report:SetText(T("Analyse en cours…"))
@@ -349,6 +385,7 @@ local function buildImport(view)
     end
 
     local paste = W.Button(view, T("Coller"), function()
+        importer.pasted = nil
         importer.box:SetFocus()
         importer.box:HighlightText()
         report:SetText(T("Zone prête : fais Ctrl+V, puis « Analyser »."))
@@ -357,6 +394,7 @@ local function buildImport(view)
     local analyze = W.Button(view, T("Analyser"), function() importer.analyze() end, 80, {small = true, primary = true})
     analyze:SetPoint("LEFT", paste, "RIGHT", 4, 0)
     local clear = W.Button(view, T("Effacer"), function()
+        importer.pasted = nil
         importer.box:SetText("")
         importer.tx = nil
         report:SetText("")
@@ -417,6 +455,7 @@ addon.RegisterGuidesView("import", "Importer", 3, buildImport, function() if imp
 function addon.GuideImporter() return importer end
 function addon.OpenImportWith(text)
     addon.ShowGuidesView("import")
-    importer.box:SetText(text or "")
+    importer.pasted = (text and #text >= 2000) and text or nil
+    importer.box:SetText(importer.pasted and text:sub(1, 1500) or (text or ""))
     importer.analyze()
 end

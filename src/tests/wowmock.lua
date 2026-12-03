@@ -32,7 +32,7 @@ local BUTTON = addAll({}, { "SetText", "GetText", "SetEnabled", "Enable", "Disab
     "LockHighlight", "UnlockHighlight", "SetNormalTexture", "SetHighlightTexture", "SetPushedTexture", "GetFontString", "GetTextWidth",
     "Click", "SetNormalFontObject", "SetFontString" })
 local CHECK = addAll({}, { "SetChecked", "GetChecked" })
-local EDIT = addAll({}, { "SetText", "GetText", "SetAutoFocus", "SetMaxLetters", "SetFocus", "ClearFocus", "HasFocus",
+local EDIT = addAll({}, { "SetText", "GetText", "SetAutoFocus", "SetMaxLetters", "SetMaxBytes", "SetFocus", "ClearFocus", "HasFocus",
     "HighlightText", "SetCursorPosition", "SetMultiLine", "SetFontObject", "SetNumeric", "Insert", "SetTextInsets", "SetJustifyH" })
 local SLIDER = addAll({}, { "SetOrientation", "SetMinMaxValues", "GetMinMaxValues", "SetValue", "GetValue",
     "SetValueStep", "SetObeyStepOnDrag", "SetThumbTexture", "GetThumbTexture" })
@@ -212,6 +212,7 @@ function Widget:GetChecked() return self.__checked end
 -- EditBox
 function Widget:SetAutoFocus() end
 function Widget:SetMaxLetters() end
+function Widget:SetMaxBytes(n) self.__maxBytes = n end
 function Widget:SetFocus() self.__focus = true; self:__fire("OnEditFocusGained") end
 function Widget:ClearFocus() if self.__focus then self.__focus = false; self:__fire("OnEditFocusLost") end end
 function Widget:HasFocus() return self.__focus or false end

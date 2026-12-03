@@ -50,6 +50,32 @@ check("Pack invalide : erreurs par chemin, quarantaine proposée, import impossi
     and not importer.commitButton:IsEnabled())
 findButton("Annuler l'import"):Click()
 
+block("Interface : collage rapide d'un gros texte (sans gel)")
+-- Fragments collés sans retours à la ligne, caractère par caractère dans la même image (OnChar).
+-- Fragments pasted without line breaks, character by character within one frame (OnChar).
+local big = table.concat(ns.Import.Fragment("#SQE-GUIDE-PACK v1\n" .. string.rep(" ", 1500) .. fixture .. "\n#END", 1024), "\n"):gsub("\n", "")
+findButton("Coller"):Click()
+check("Zone de collage limitée en octets (aperçu seulement)", importer.box.__maxBytes == 2000, importer.box.__maxBytes)
+for i = 1, #big do
+    local b = big:byte(i)
+    if b < 0x80 or b >= 0xC0 then
+        local j = i + 1
+        while j <= #big and big:byte(j) >= 0x80 and big:byte(j) < 0xC0 do j = j + 1 end
+        importer.box:__fire("OnChar", big:sub(i, j - 1))
+    end
+end
+importer.box:__fire("OnUpdate")
+check("Collage rapide : texte complet conservé hors de la zone", importer.pasted == big and has(importer.report.__text, "Texte collé"),
+    tostring(importer.pasted and #importer.pasted) .. " vs " .. #big .. " " .. tostring(importer.report.__text))
+findButton("Analyser"):Click(); M.RunTimers()
+check("Fragments sans retours à la ligne : pack reconstitué et analysé", importer.tx and importer.tx.ok and importer.tx.kind == "pack",
+    importer.report.__text)
+findButton("Annuler l'import"):Click()
+M.now = M.now + 1
+importer.box:__fire("OnChar", "x"); importer.box:__fire("OnUpdate")
+check("Saisie courte : la zone redevient la référence", importer.pasted == nil)
+findButton("Effacer"):Click()
+
 block("Interface : recherche, dossiers, filtres")
 local synth = E.synthPack
 for i = 1, 3 do
