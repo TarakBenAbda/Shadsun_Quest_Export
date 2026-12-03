@@ -1,5 +1,10 @@
 # Journal des modifications — Shadsun Quest Export
 
+## 2.1.0 — décembre 2026
+- Import : un gros collage (plusieurs centaines de Ko) ne gèle plus le jeu ; le texte est conservé en mémoire et la zone n'en affiche qu'un aperçu. Les en-têtes collés sans retour à la ligne sont acceptés.
+- Fin de guide avec objectifs persistants ouverts : l'étape affichée est la dernière applicable au personnage, jamais une étape d'une autre faction ou classe.
+- Option « Point non vérifié » (Options > Guides importés) : valider l'étape en arrivant sur un point dont les coordonnées ne sont pas encore vérifiées (par défaut) ou attendre un clic sur « Fait ».
+
 ## 2.0.3 — décembre 2026
 - Bibliothèque : le texte d'aide du champ de recherche est raccourci (« Titre, zone, quête, PNJ… ») et ne déborde plus sur la liste voisine ; tous les textes d'aide des champs restent désormais dans leur case.
 

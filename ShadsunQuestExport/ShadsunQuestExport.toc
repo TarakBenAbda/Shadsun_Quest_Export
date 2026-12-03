@@ -4,7 +4,7 @@
 ## Notes-frFR: Moteur de guides pour WoW Forever (aucun guide inclus : importe tes packs) et export du personnage pour une IA ; suit itinéraires et guides étape par étape. Commande : /shadsun
 ## Author: Shadsun
 ## IconTexture: Interface\AddOns\ShadsunQuestExport\Media\icon
-## Version: 2.0.3
+## Version: 2.1.0
 ## OptionalDeps: QuestieDB, TomTom
 ## SavedVariables: ShadsunQuestExportSettings, ShadsunQuestExportLibrary
 ## SavedVariablesPerCharacter: ShadsunQuestExportTurnIns, ShadsunQuestExportCharacter

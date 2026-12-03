@@ -1,5 +1,10 @@
 # Changelog — Shadsun Quest Export
 
+## 2.1.0 — December 2026
+- Import: a large paste (several hundred KB) no longer freezes the game; the text is kept in memory and the box shows only a preview. Headers pasted without a line break are accepted.
+- End of guide with open persistent objectives: the displayed step is the last one applicable to the character, never a step for another faction or class.
+- "Unverified point" option (Options > Imported guides): validate the step on arrival at a point whose coordinates are not yet verified (default) or wait for a click on "Done".
+
 ## 2.0.3 — December 2026
 - Library: the search box hint is shorter and no longer overflows onto the next dropdown; every field hint now stays inside its box.
 
