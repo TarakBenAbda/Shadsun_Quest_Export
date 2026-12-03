@@ -135,6 +135,16 @@ local function build(parent)
     end, function(value) addon.settings().targetMarker = value; addon.UpdateTarget() end, 110)
     marker:SetPoint("LEFT", markerLabel, "RIGHT", 8, 0)
 
+    section(T("Guides importés"), right, -260)
+    local arrivalLabel = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    arrivalLabel:SetPoint("TOPLEFT", right, -284)
+    arrivalLabel:SetText(T("Point non vérifié :"))
+    local arrival = W.Dropdown(parent, {{"auto", T("Valider à l'arrivée")}, {"confirm", T("Demander une confirmation")}},
+        function() return addon.settings().unverifiedArrival or "auto" end,
+        function(value) addon.settings().unverifiedArrival = value end, 170,
+        T("Coordonnées pas encore vérifiées dans le jeu : valider l'étape en arrivant (comme RestedXP) ou attendre ton clic sur « Fait »."))
+    arrival:SetPoint("LEFT", arrivalLabel, "RIGHT", 8, 0)
+
     local note = parent:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     note:SetPoint("BOTTOMLEFT", left, 18)
     note:SetPoint("BOTTOMRIGHT", -16, 18)

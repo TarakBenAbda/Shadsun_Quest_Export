@@ -410,6 +410,10 @@ function Runtime.OnArrival(kind, display)
     if kind == "point" and mode == "arrival" then
         if display.verified then
             addon.Progress.SetAction(record, entry.action.id, "complete_observed", T("arrivé au point"))
+        elseif (addon.settings().unverifiedArrival or "auto") ~= "confirm" then
+            -- Réglage par défaut : validation à l'arrivée, comme la source (point non vérifié en jeu).
+            -- Default: validate on arrival like the source (point not verified in game).
+            addon.Progress.SetAction(record, entry.action.id, "complete_observed", T("arrivé au point (non vérifié)"))
         else
             addon.Progress.SetAction(record, entry.action.id, "arrived_unverified", T("arrivé sur un point non vérifié"))
         end
