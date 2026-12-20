@@ -183,9 +183,9 @@ local function inventory(cov, referencedItems)
     end
     table.sort(list, function(a, b) return a.itemId < b.itemId end)
     -- Banque : dernier relevé (lisible seulement banque ouverte). / Bank: last capture.
-    local snapshot = addon.characterData().bank
+    local snapshot = addon.Bank.Snapshot()
     local bank = NULL
-    if type(snapshot) == "table" and type(snapshot.containers) == "table" then
+    if snapshot then
         local items = {}
         for _, entry in ipairs(addon.Bank.Totals(snapshot)) do
             items[#items + 1] = obj({itemId = entry.id, name = orNull(entry.name), count = entry.count})

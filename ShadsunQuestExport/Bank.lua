@@ -22,8 +22,21 @@ local isOpen = false
 function Bank.Containers()
     local index = Enum and Enum.BagIndex or {}
     local list, seen = {}, {}
+    -- Conteneurs portés (sac à dos, sacs 1-4, sac de composants) : jamais la banque.
+    -- Carried containers (backpack, bags 1-4, reagent bag): never the bank.
+    local carried = {}
+    local lastCarried = NUM_BAG_SLOTS or 4
+    for bag = 0, lastCarried do carried[bag] = true end
+    if public(index.ReagentBag, "number") then
+        carried[index.ReagentBag] = true
+        if index.ReagentBag > lastCarried then lastCarried = index.ReagentBag end
+    end
+    if public(rawget(_G, "NUM_TOTAL_EQUIPPED_BAG_SLOTS"), "number") and NUM_TOTAL_EQUIPPED_BAG_SLOTS > lastCarried then
+        for bag = lastCarried + 1, NUM_TOTAL_EQUIPPED_BAG_SLOTS do carried[bag] = true end
+        lastCarried = NUM_TOTAL_EQUIPPED_BAG_SLOTS
+    end
     local function add(bag)
-        if public(bag, "number") and not seen[bag] and bag ~= index.Keyring and not addon.IsKeyring(bag) then
+        if public(bag, "number") and not seen[bag] and not carried[bag] and bag ~= index.Keyring and not addon.IsKeyring(bag) then
             seen[bag] = true
             list[#list + 1] = bag
         end
@@ -36,7 +49,7 @@ function Bank.Containers()
         if public(index["BankBag_" .. i], "number") then add(index["BankBag_" .. i]); numbered = true end
     end
     if not numbered then
-        local first = (NUM_BAG_SLOTS or 4) + 1
+        local first = lastCarried + 1
         for bag = first, first + (NUM_BANKBAGSLOTS or 6) - 1 do add(bag) end
     end
     return list
@@ -81,6 +94,21 @@ function Bank.Capture()
 end
 
 function Bank.IsOpen() return isOpen end
+
+-- Dernier relevé, sans les conteneurs qui ne sont pas la banque (relevés
+-- enregistrés par la 2.2.0 avec le sac de composants). / Last capture,
+-- without non-bank containers saved by 2.2.0 (reagent bag).
+function Bank.Snapshot()
+    local snapshot = addon.characterData().bank
+    if type(snapshot) ~= "table" or type(snapshot.containers) ~= "table" then return nil end
+    local allowed = {}
+    for _, bag in ipairs(Bank.Containers()) do allowed[bag] = true end
+    local containers = {}
+    for _, container in ipairs(snapshot.containers) do
+        if allowed[container.bag] then containers[#containers + 1] = container end
+    end
+    return {at = snapshot.at, containers = containers}
+end
 
 function Bank.OnOpened()
     isOpen = true
@@ -130,8 +158,8 @@ end
 function addon.appendBank(lines)
     addon.section(lines, T("Banque (dernier relevé)"))
     if isOpen then Bank.Capture() end
-    local snapshot = addon.characterData().bank
-    if type(snapshot) ~= "table" or type(snapshot.containers) ~= "table" then
+    local snapshot = Bank.Snapshot()
+    if not snapshot then
         lines[#lines + 1] = T("Aucun relevé : ouvre ta banque une fois (parle à un banquier), puis exporte de nouveau.")
         return
     end

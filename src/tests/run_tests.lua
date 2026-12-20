@@ -660,6 +660,22 @@ check("Aucune erreur interceptée", errors(ns) == 0, lastError(ns))
 ns = boot({ extra = function() richAPI({ bagNames = { [-1] = "Trousseau de clés" } }); _G.Enum = {} end })
 M.FireEvent("BANKFRAME_OPENED")
 check("Forever : le trousseau (-1) n'est jamais pris pour la banque", ShadsunQuestExportCharacter.bank == nil)
+ns = boot({ extra = function()
+    richAPI()
+    _G.Enum = { BagIndex = { Keyring = -2, ReagentBag = 5 } }
+    local slots = C_Container.GetContainerNumSlots
+    C_Container.GetContainerNumSlots = function(bag) if bag == 5 then return 12 elseif bag == 6 then return 10 end return slots(bag) end
+end })
+M.FireEvent("BANKFRAME_OPENED")
+local bags = {}
+for _, c in ipairs(ShadsunQuestExportCharacter.bank.containers) do bags[#bags + 1] = c.bag end
+check("Sac de composants (5) jamais recopié dans la banque ; sacs de banque à partir de 6", table.concat(bags, ",") == "-1,6", table.concat(bags, ","))
+SlashCmdList.SHADSUNQUESTEXPORT("complet")
+check("Export : le sac de composants reste dans les sacs portés seulement", H.count(exportText(), "(sac 5)") == 1
+    and not has(exportText(), "(conteneur 5)"))
+table.insert(ShadsunQuestExportCharacter.bank.containers, {bag = 5, slots = 12, free = 0, items = {{slot = 1, id = 2589, count = 20}}})
+SlashCmdList.SHADSUNQUESTEXPORT("complet")
+check("Ancien relevé (2.2.0) contenant le sac de composants : filtré à l'export", not has(exportText(), "(conteneur 5)"))
 
 block("Description des étapes et cadre masquable (2.2.0)")
 ns = boot({ extra = function() richAPI(); tomtomAPI(); movementAPI() end })

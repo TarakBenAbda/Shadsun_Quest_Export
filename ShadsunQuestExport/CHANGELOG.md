@@ -1,5 +1,8 @@
 # Journal des modifications — Shadsun Quest Export
 
+## 2.3.2 — décembre 2026
+- Banque : le sac de composants (et tout sac porté) n'est plus recopié dans la section Banque. Les sacs de banque sont comptés après le sac de composants. Un ancien relevé qui le contenait est filtré à l'export.
+
 ## 2.3.1 — décembre 2026
 - Flèche TomTom : elle revient toujours sur l'étape en cours. Les repères « toutes les étapes » sont retirés avant de poser la flèche et ne sont plus pris pour la cible d'un autre add-on ; si TomTom supprime notre repère (arrivée) ou détourne la flèche, l'add-on la rétablit (vérification toutes les 2 secondes) ; Pause puis Reprendre la remettent en place.
 - Bouton carte du cadre de suivi : il n'ouvre plus la carte et ne dessine plus rien sur la carte du jeu (incompatible avec les add-ons de carte). Il pose seulement un repère TomTom par étape restante, sur la carte et la minicarte ; second clic : affichage normal. Sans TomTom, un message l'indique.
