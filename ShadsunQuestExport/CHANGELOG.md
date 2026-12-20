@@ -1,5 +1,8 @@
 # Journal des modifications — Shadsun Quest Export
 
+## 2.3.0 — décembre 2026
+- Cadre de suivi : nouveau bouton carte (en haut à droite). Il affiche toutes les étapes restantes : sur la carte du monde, points numérotés reliés par un trait (étape en cours en vert ; une étape dans une autre zone coupe le trait), et repères TomTom sur la carte et la minicarte. La carte s'ouvre sur la zone de l'étape. Second clic : retour à l'affichage normal (une seule flèche).
+
 ## 2.2.0 — décembre 2026
 - Export : nouvelle catégorie « Banque ». Le contenu de la banque et de ses sacs est relevé à chaque visite chez un banquier (le jeu ne le donne que banque ouverte) et exporté avec la date du relevé, case par case, puis en total par objet. Aussi dans l'export IA v2 (`inventory.bank`).
 - Icône de la minicarte : Maj ou Ctrl + clic (gauche ou droit) masque le cadre de suivi sans arrêter ni mettre en pause le guide ; la flèche et le passage automatique continuent. Même geste pour l'afficher.

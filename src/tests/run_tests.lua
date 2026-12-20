@@ -690,6 +690,34 @@ _G.IsControlKeyDown = nil
 check("Ctrl + clic droit : cadre de nouveau affiché", frame:IsShown())
 check("Aucune erreur interceptée", errors(ns) == 0, lastError(ns))
 
+block("Toutes les étapes sur la carte (2.3.0)")
+ns = boot({ extra = function() richAPI(); tomtomAPI(); movementAPI() end })
+local fakeMap = CreateFrame("Frame", "WorldMapFrame", UIParent)
+local fakeChild = CreateFrame("Frame", nil, fakeMap)
+fakeChild:SetSize(1000, 700)
+fakeMap.ScrollContainer = {Child = fakeChild}
+fakeMap.GetMapID = function(self) return self.mapID or 1429 end
+fakeMap.SetMapID = function(self, id) self.mapID = id end
+fakeMap:Hide()
+_G.ToggleWorldMap = function() if fakeMap:IsShown() then fakeMap:Hide() else fakeMap:Show() end end
+ns.Nav.Save(ns.Route.Parse("#SQE-ITINERAIRE v1\n1 | aller | Rives Claires #2548 | 10 10 | A\n2 | aller | Rives Claires #2548 | 20 20 | B\n3 | aller | Elwynn #1429 | 30 30 | C\n4 | aller | Rives Claires #2548 | 40 40 | D\n#FIN"))
+local tr = ns.TrackerFrame()
+check("Par défaut : une seule flèche, pas de vue d'ensemble", M.tomtom.active == 1 and not ns.MapOverlay.IsOn() and not tr.mapButton.glow:IsShown())
+tr.mapButton:Click()
+check("Bouton carte : repères TomTom pour toutes les étapes restantes", ns.MapOverlay.IsOn() and M.tomtom.active == 4 and tr.mapButton.glow:IsShown())
+check("Bouton carte : carte du monde ouverte sur la zone de l'étape", fakeMap:IsShown() and fakeMap.mapID == 2548)
+check("Chemin dessiné : 3 points numérotés sur cette carte (l'étape d'une autre zone coupe le trait)", ns.MapOverlay.lastCount == 3)
+ns.Nav.Next()
+check("Étape suivante : le chemin se met à jour", ns.MapOverlay.lastCount == 2 and M.tomtom.active == 3)
+tr.mapButton:Click()
+check("Second clic : retour à l'affichage normal (une flèche, carte refermée)", not ns.MapOverlay.IsOn() and M.tomtom.active == 1
+    and not fakeMap:IsShown() and not tr.mapButton.glow:IsShown())
+tr.mapButton:Click()
+ns.Nav.Stop()
+check("Arrêter : la vue d'ensemble est retirée", not ns.MapOverlay.IsOn() and M.tomtom.active == 0)
+_G.WorldMapFrame, _G.ToggleWorldMap = nil, nil
+check("Aucune erreur interceptée", errors(ns) == 0, lastError(ns))
+
 block("Volume")
 ns = boot({ extra = function() richAPI({ completed = 6000 }); questieAPI() end })
 local t0 = os.clock()

@@ -206,12 +206,15 @@ end
 local function setPins(route)
     clearPins()
     local tomtom = rawget(_G, "TomTom")
-    if not route or not addon.settings().mapPins or type(tomtom) ~= "table" or not tomtom.AddWaypoint then return end
+    -- Option permanente, ou vue « toutes les étapes » du cadre de suivi (aussi sur la minicarte).
+    -- Permanent option, or the tracker's "all steps" view (also on the minimap).
+    local overview = addon.routeOverview == true
+    if not route or not (addon.settings().mapPins or overview) or type(tomtom) ~= "table" or not tomtom.AddWaypoint then return end
     for index, step in ipairs(route.steps) do
-        if index ~= (route.current or 1) and step.x and step.mapID and not step.done then
+        if index > (route.current or 1) and step.x and step.mapID and not step.done then
             local ok, uid = pcall(tomtom.AddWaypoint, tomtom, step.mapID, step.x / 100, step.y / 100, {
                 title = T("Étape %d", index) .. ((step.text and step.text ~= "") and (" · " .. step.text) or ""),
-                persistent = false, minimap = false, world = true, crazy = false, from = "Shadsun Quest Export",
+                persistent = false, minimap = overview, world = true, crazy = false, from = "Shadsun Quest Export",
             })
             if ok and uid then pinUIDs[#pinUIDs + 1] = uid end
         end
@@ -276,6 +279,10 @@ function Nav.Refresh()
     if addon.UpdateTracker then addon.UpdateTracker() end
     if addon.UpdateTarget then addon.UpdateTarget() end
     if addon.ClearExportCache then addon.ClearExportCache() end
+    if addon.MapOverlay then
+        local ok, err = pcall(addon.MapOverlay.Render)
+        if not ok then addon.recordError("MapOverlay", err) end
+    end
 end
 
 -- -----------------------------------------------------------------------------
@@ -479,6 +486,7 @@ function Nav.Stop()
     data().activeGuide = nil
     data().activeRoute = nil
     data().routePaused = nil
+    addon.routeOverview = nil
     clearPins()
     Nav.Refresh()
 end

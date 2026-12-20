@@ -25,7 +25,7 @@ local FRAME = addAll(addAll({}, (function() local l = {} for k in pairs(REGION) 
     { "SetScript", "GetScript", "HookScript", "HasScript", "RegisterEvent", "UnregisterEvent", "UnregisterAllEvents",
         "SetFrameStrata", "GetFrameStrata", "SetFrameLevel", "GetFrameLevel", "SetToplevel", "SetClampedToScreen",
         "SetMovable", "EnableMouse", "EnableMouseWheel", "RegisterForDrag", "StartMoving", "StopMovingOrSizing",
-        "CreateFontString", "CreateTexture", "CreateAnimationGroup", "SetFixedFrameStrata", "SetFixedFrameLevel",
+        "CreateFontString", "CreateTexture", "CreateLine", "CreateAnimationGroup", "SetFixedFrameStrata", "SetFixedFrameLevel",
         "IsForbidden", "SetID", "GetID", "Raise", "Lower", "IsMouseOver", "SetHitRectInsets", "SetClampRectInsets", "CreateMaskTexture", "SetResizable", "SetResizeBounds", "StartSizing", "SetAttribute", "GetAttribute" })
 local BACKDROP = addAll({}, { "SetBackdrop", "SetBackdropColor", "SetBackdropBorderColor" })
 local BUTTON = addAll({}, { "SetText", "GetText", "SetEnabled", "Enable", "Disable", "IsEnabled", "RegisterForClicks",
@@ -146,6 +146,18 @@ function Widget:StartMoving() end
 function Widget:StopMovingOrSizing() end
 function Widget:CreateFontString(name) return newWidget("FontString", addAll(addAll({}, (function() local l = {} for k in pairs(REGION) do l[#l + 1] = k end return l end)()), (function() local l = {} for k in pairs(FONTSTRING) do l[#l + 1] = k end return l end)()), name, self) end
 function Widget:CreateTexture(name) return newWidget("Texture", addAll(addAll({}, (function() local l = {} for k in pairs(REGION) do l[#l + 1] = k end return l end)()), (function() local l = {} for k in pairs(TEXTURE) do l[#l + 1] = k end return l end)()), name, self) end
+-- Ligne (région du client moderne) / Line region of the modern client
+local LINE = addAll({}, { "SetStartPoint", "SetEndPoint", "SetThickness" })
+function Widget:CreateLine(name)
+    local list = {}
+    for k in pairs(REGION) do list[#list + 1] = k end
+    for k in pairs(TEXTURE) do list[#list + 1] = k end
+    for k in pairs(LINE) do list[#list + 1] = k end
+    return newWidget("Line", addAll({}, list), name, self)
+end
+function Widget:SetStartPoint(...) self.__start = {...} end
+function Widget:SetEndPoint(...) self.__end = {...} end
+function Widget:SetThickness(v) self.__thickness = v end
 function Widget:CreateAnimationGroup()
     local g = setmetatable({}, { __index = {
         CreateAnimation = function() return setmetatable({}, { __index = { SetOrder = function() end, SetDuration = function() end,

@@ -1,4 +1,4 @@
-SHADSUN QUEST EXPORT 2.2.0
+SHADSUN QUEST EXPORT 2.3.0
 Créé par Shadsun
 World of Warcraft: Forever 1.60.1 (interface 16001)
 
@@ -6,7 +6,7 @@ INSTALLATION
 1. Quitte WoW. Décompresse le ZIP et remplace le dossier ShadsunQuestExport
    dans World of Warcraft/_forever_/Interface/AddOns.
 2. Garde le dossier WTF pour conserver l'historique et les relevés existants.
-3. Relance WoW. La bannière indique v2.2.0. Tape /shadsun pour l'aide.
+3. Relance WoW. La bannière indique v2.3.0. Tape /shadsun pour l'aide.
    Tes guides existants sont repris automatiquement, sans limite de nombre.
 Facultatif : QuestieDB (positions des quêtes) et TomTom (flèche).
 
@@ -64,6 +64,8 @@ Onglet Guides, six sous-onglets :
   annuler, rétablir ; le guide d'origine n'est jamais modifié.
 - Réalignement : écarts constatés, trois options de reprise, trajet de
   rattrapage par liaisons vérifiées seulement, Restaurer.
+Bouton carte du cadre de suivi (en haut à droite) : toutes les étapes
+restantes sur la carte du monde ; second clic : affichage normal.
 Icône de la minicarte : Maj ou Ctrl + clic masque ou affiche le cadre de
 suivi sans arrêter le guide. Une étape peut avoir une description
 détaillée (champ desc:), affichée sous l'étape courte.

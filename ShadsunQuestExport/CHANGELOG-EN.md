@@ -1,5 +1,8 @@
 # Changelog — Shadsun Quest Export
 
+## 2.3.0 — December 2026
+- Tracker: new map button (top right). It shows every remaining step: on the world map, numbered dots joined by a line (current step in green; a step in another zone breaks the line), and TomTom pins on the map and minimap. The map opens on the step's zone. Second click: back to the normal view (a single arrow).
+
 ## 2.2.0 — December 2026
 - Export: new "Bank" category. Bank and bank bag contents are captured at each visit to a banker (the game only provides them while the bank is open) and exported with the capture date, slot by slot, then as a total per item. Also in the v2 AI export (`inventory.bank`).
 - Minimap icon: Shift or Ctrl + click (left or right) hides the tracker without stopping or pausing the guide; the arrow and auto-advance keep going. Same gesture to show it.

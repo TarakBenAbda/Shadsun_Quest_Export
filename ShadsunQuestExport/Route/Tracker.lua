@@ -104,12 +104,41 @@ local function create()
     tracker.icon = icon
     local title = tracker:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     title:SetPoint("LEFT", icon, "RIGHT", 6, 0)
-    title:SetPoint("RIGHT", -60, 0)
+    title:SetPoint("RIGHT", -84, 0)
     title:SetJustifyH("LEFT")
     title:SetWordWrap(false)
     tracker.title = title
+    -- Bouton « toutes les étapes sur la carte » (icône), second clic : vue normale.
+    -- "All steps on the map" button (icon); second click: default view.
+    local mapButton = CreateFrame("Button", nil, tracker)
+    mapButton:SetSize(20, 20)
+    mapButton:SetPoint("TOPRIGHT", -10, -11)
+    local mapIcon = mapButton:CreateTexture(nil, "ARTWORK")
+    mapIcon:SetAllPoints(mapButton)
+    mapIcon:SetTexture("Interface\\Icons\\INV_Misc_Map_01")
+    mapIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    mapButton.icon = mapIcon
+    local mapGlow = mapButton:CreateTexture(nil, "OVERLAY")
+    mapGlow:SetPoint("TOPLEFT", -2, 2)
+    mapGlow:SetPoint("BOTTOMRIGHT", 2, -2)
+    mapGlow:SetColorTexture(W.GOLD[1], W.GOLD[2], W.GOLD[3], 0.35)
+    mapGlow:Hide()
+    mapButton.glow = mapGlow
+    mapButton:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
+    mapButton:SetScript("OnClick", function()
+        addon.MapOverlay.Toggle()
+        addon.UpdateTracker()
+    end)
+    mapButton:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        GameTooltip:SetText(addon.MapOverlay.IsOn() and T("Revenir à l'affichage normal") or T("Afficher toutes les étapes sur la carte"))
+        GameTooltip:AddLine(T("Chemin restant sur la carte du monde (points numérotés reliés) et repères TomTom sur la carte et la minicarte."), 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    mapButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    tracker.mapButton = mapButton
     local level = tracker:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    level:SetPoint("TOPRIGHT", -12, -16)
+    level:SetPoint("RIGHT", mapButton, "LEFT", -6, 0)
     tracker.level = level
 
     -- Barre de progression dorée / gold progress bar
@@ -242,6 +271,7 @@ function addon.UpdateTracker(fromTick)
         tracker.title:SetText((paused and ("|cffffb347" .. T("En pause") .. "|r · ") or "")
             .. T("Étape %d/%d", route.current or 1, #route.steps) .. " · " .. addon.Route.ActionLabel(step.action))
         tracker.level:SetText(step.level and T("niv. %s", step.level) or "")
+        tracker.mapButton.glow:SetShown(addon.MapOverlay.IsOn())
         tracker.progress = (route.current or 1) / math.max(1, #route.steps)
         local mainText = (step.text and step.text ~= "") and step.text or (route.title or "")
         if route.engine then

@@ -1015,3 +1015,9 @@ EN["Cadre de suivi affiché."] = "Tracker shown."
 EN["Afficher la description des étapes"] = "Show step descriptions"
 EN["Texte détaillé sous l'étape courte, quand l'itinéraire ou le guide en fournit une."] = "Detailed text under the short step, when the route or guide provides one."
 EN["Contenu de la banque et de ses sacs, relevé à ta dernière visite chez un banquier, avec un total par objet."] = "Bank and bank bag contents, captured at your last visit to a banker, with a total per item."
+
+-- 2.3.0 : toutes les étapes sur la carte / all steps on the map
+EN["Revenir à l'affichage normal"] = "Back to the normal view"
+EN["Afficher toutes les étapes sur la carte"] = "Show all steps on the map"
+EN["Chemin restant sur la carte du monde (points numérotés reliés) et repères TomTom sur la carte et la minicarte."] = "Remaining path on the world map (numbered, connected dots) and TomTom pins on the map and minimap."
+EN["Toutes les étapes restantes sont affichées sur la carte. Clique de nouveau sur le bouton pour revenir à l'affichage normal."] = "All remaining steps are shown on the map. Click the button again to return to the normal view."

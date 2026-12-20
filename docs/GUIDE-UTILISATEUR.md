@@ -91,6 +91,7 @@ Stratégie (Options > Guides) : **Suivre strictement** (aucune proposition), **P
 
 ## Cadre de suivi, description, banque (2.2.0)
 
+- **Toutes les étapes sur la carte** (2.3.0) : bouton carte en haut à droite du cadre de suivi. Chemin restant sur la carte du monde (points numérotés reliés, étape en cours en vert) et repères TomTom sur la carte et la minicarte. Second clic : retour à l’affichage normal.
 - **Masquer le cadre sans arrêter le guide** : Maj ou Ctrl + clic (gauche ou droit) sur l'icône de la minicarte. La flèche et le passage automatique continuent. Même geste pour le réafficher.
 - **Description des étapes** : l'étape reste courte ; quand l'itinéraire (`desc:`) ou le guide (`details`) fournit une description, elle s'affiche en dessous. Réglage : Options > « Afficher la description des étapes ».
 - **Banque** : le jeu ne donne son contenu que banque ouverte. Ouvre-la une fois chez un banquier ; ensuite, coche « Banque » dans l'export. La date du relevé est indiquée.
