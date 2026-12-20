@@ -1,5 +1,11 @@
 # Journal des modifications — Shadsun Quest Export
 
+## 2.2.0 — décembre 2026
+- Export : nouvelle catégorie « Banque ». Le contenu de la banque et de ses sacs est relevé à chaque visite chez un banquier (le jeu ne le donne que banque ouverte) et exporté avec la date du relevé, case par case, puis en total par objet. Aussi dans l'export IA v2 (`inventory.bank`).
+- Icône de la minicarte : Maj ou Ctrl + clic (gauche ou droit) masque le cadre de suivi sans arrêter ni mettre en pause le guide ; la flèche et le passage automatique continuent. Même geste pour l'afficher.
+- Cadre de suivi : description détaillée sous l'étape courte (champ `desc:` des itinéraires, `details` / `detailsKey` des packs et des patchs). Réglage « Afficher la description des étapes » dans Options.
+- Consignes pour Claude, ChatGPT et les autres IA : étapes courtes, détails dans `desc:`, prise en compte de la banque.
+
 ## 2.1.0 — décembre 2026
 - Import : un gros collage (plusieurs centaines de Ko) ne gèle plus le jeu ; le texte est conservé en mémoire et la zone n'en affiche qu'un aperçu. Les en-têtes collés sans retour à la ligne sont acceptés.
 - Fin de guide avec objectifs persistants ouverts : l'étape affichée est la dernière applicable au personnage, jamais une étape d'une autre faction ou classe.

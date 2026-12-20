@@ -35,6 +35,8 @@ local function isKeyring(bag)
     return false
 end
 
+addon.IsKeyring = isKeyring
+
 function addon.appendBags(lines)
     addon.section(lines, T("Inventaire des sacs portés"))
     local api = C_Container

@@ -2121,6 +2121,13 @@
     "text": {
      "type": "string"
     },
+    "detailsKey": {
+     "$ref": "#/$defs/textKey"
+    },
+    "details": {
+     "type": "string",
+     "description": "Description détaillée affichée sous l'étape (l'étape reste courte)."
+    },
     "zoneMapId": {
      "$ref": "#/$defs/positiveId"
     },

@@ -202,7 +202,14 @@ local handlers = {
         addon.UpdateTracker()
     end,
     -- Moteur 2.0 : réévaluation regroupée du seul guide actif.
-    BAG_UPDATE_DELAYED = function() addon.GuideRuntime.OnEvent("BAG_UPDATE_DELAYED") end,
+    BAG_UPDATE_DELAYED = function()
+        addon.Bank.OnChanged()
+        addon.GuideRuntime.OnEvent("BAG_UPDATE_DELAYED")
+    end,
+    -- Banque : contenu lisible seulement quand elle est ouverte. / Bank readable only while open.
+    BANKFRAME_OPENED = function() addon.Bank.OnOpened() end,
+    BANKFRAME_CLOSED = function() addon.Bank.OnClosed() end,
+    PLAYERBANKSLOTS_CHANGED = function() addon.Bank.OnChanged() end,
     PLAYER_LEVEL_UP = function() addon.GuideRuntime.OnEvent("PLAYER_LEVEL_UP") end,
     SKILL_LINES_CHANGED = function() addon.GuideRuntime.OnEvent("SKILL_LINES_CHANGED") end,
     LEARNED_SPELL_IN_TAB = function() addon.GuideRuntime.OnEvent("LEARNED_SPELL_IN_TAB") end,

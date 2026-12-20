@@ -158,6 +158,7 @@ addon.exportCategories = {
     {"stats", "Statistiques", addon.appendStats, false, "PV, mana, caractéristiques, armure et pourcentages de combat."},
     {"auras", "Effets actifs", addon.appendAuras, false, "Effets bénéfiques et négatifs en cours."},
     {"bags", "Sacs portés", addon.appendBags, false, "Contenu des sacs portés, case par case, avec les quantités."},
+    {"bank", "Banque", addon.appendBank, false, "Contenu de la banque et de ses sacs, relevé à ta dernière visite chez un banquier, avec un total par objet."},
     {"recipes", "Recettes de cuisine", addon.appendCooking, false, "Recettes connues et ingrédients, relevés en ouvrant la fenêtre Cuisine."},
     {"actions", "Barres d’action", addon.appendActions, false, "Sorts, objets et macros placés sur les barres natives."},
     {"macros", "Macros (texte)", addon.appendMacros, false, "Nom et texte complet des macros. À relire avant de partager."},

@@ -182,7 +182,20 @@ local function inventory(cov, referencedItems)
             count = orNull(public(count, "number") and count or nil)})
     end
     table.sort(list, function(a, b) return a.itemId < b.itemId end)
-    return obj({relevantItems = arr(list), coverage = fn and "items_referenced_by_context" or "unknown"})
+    -- Banque : dernier relevé (lisible seulement banque ouverte). / Bank: last capture.
+    local snapshot = addon.characterData().bank
+    local bank = NULL
+    if type(snapshot) == "table" and type(snapshot.containers) == "table" then
+        local items = {}
+        for _, entry in ipairs(addon.Bank.Totals(snapshot)) do
+            items[#items + 1] = obj({itemId = entry.id, name = orNull(entry.name), count = entry.count})
+        end
+        bank = obj({capturedAt = date and date("!%Y-%m-%dT%H:%M:%SZ", snapshot.at or 0) or NULL, items = arr(items),
+            coverage = "snapshot_at_last_bank_visit"})
+    else
+        cov:missing("inventory.bank")
+    end
+    return obj({relevantItems = arr(list), coverage = fn and "items_referenced_by_context" or "unknown", bank = bank})
 end
 
 -- Instantané complet (utilisé aussi par le réalignement).
@@ -514,7 +527,8 @@ Je joue à World of Warcraft: Forever. L'export JSON ci-dessous décrit mon pers
    - de préférence un patch #SQE-GUIDE-PATCH v1 (JSON strict, base = packId, guideId, revision, contentHash et snapshotId de l'export, opérations CHECKPOINT, INSERT_BEFORE, INSERT_AFTER, REPLACE, SKIP, MOVE, OPTIONAL, WAYPOINT, REQUIRE, NOTE, RESUME), terminé par #END ;
    - ou un itinéraire #SQE-ITINERAIRE v1 ;
    - ou un nouveau guide #SQE-GUIDE-PACK v1.
-5. Jamais de code Lua, de macro ni de commande.
+5. Étapes courtes (moins de 60 caractères) ; les détails (repères concrets, où trouver le PNJ, pièges) vont dans desc: (itinéraire) ou details (étape de patch ou de pack).
+6. Jamais de code Lua, de macro ni de commande.
 
 Ma demande :]]
 
@@ -528,7 +542,8 @@ I play World of Warcraft: Forever. The JSON export below describes my character 
    - preferably a #SQE-GUIDE-PATCH v1 patch (strict JSON, base = the export's packId, guideId, revision, contentHash and snapshotId, operations CHECKPOINT, INSERT_BEFORE, INSERT_AFTER, REPLACE, SKIP, MOVE, OPTIONAL, WAYPOINT, REQUIRE, NOTE, RESUME), ending with #END;
    - or a #SQE-ROUTE v1 route;
    - or a new #SQE-GUIDE-PACK v1 guide.
-5. Never Lua code, macros or commands.
+5. Short steps (under 60 characters); details (concrete landmarks, where to find the NPC, pitfalls) go in desc: (route) or details (patch or pack step).
+6. Never Lua code, macros or commands.
 
 My request:]]
 

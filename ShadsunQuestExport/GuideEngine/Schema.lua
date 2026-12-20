@@ -334,11 +334,13 @@ local function checkStep(report, step, path, ctx)
         end
     end
     if step.textKey ~= nil then checkParam(report, "textKey", step.textKey, path .. ".textKey", ctx) end
+    if step.detailsKey ~= nil then checkParam(report, "textKey", step.detailsKey, path .. ".detailsKey", ctx) end
+    if step.details ~= nil and not isString(step.details) then report:error(path .. ".details", "bad_type", "texte attendu") end
     if step.zoneMapId ~= nil then checkParam(report, "mapId", step.zoneMapId, path .. ".zoneMapId", ctx) end
     if step.labels ~= nil then checkParam(report, "stringList", step.labels, path .. ".labels", ctx) end
     local known = {id = true, order = true, eligibility = true, prerequisites = true, labels = true, parallel = true,
         optional = true, completion = true, loop = true, actions = true, textKey = true, zoneMapId = true, level = true,
-        extensions = true, text = true}
+        extensions = true, text = true, detailsKey = true, details = true}
     for field in pairs(step) do
         if not known[field] and not field:match("^x%-") then report:warn(path .. "." .. field, "unknown_field", "champ inconnu conservé") end
     end

@@ -28,6 +28,7 @@ local function layout()
     local width = tracker:GetWidth()
     local inner = width - 20
     tracker.text:SetWidth(inner)
+    tracker.details:SetWidth(inner)
     tracker.place:SetWidth(inner)
     tracker.hint:SetWidth(inner)
     tracker.preview:SetWidth(inner)
@@ -36,6 +37,7 @@ local function layout()
 
     local base = 10 + 22 + 8
     base = base + math.ceil(tracker.text:GetStringHeight() or 12) + 4
+    if tracker.details:IsShown() then base = base + math.ceil(tracker.details:GetStringHeight() or 10) + 4 end
     base = base + math.ceil(tracker.place:GetStringHeight() or 10) + 2
     if tracker.hint:IsShown() then base = base + math.ceil(tracker.hint:GetStringHeight() or 10) + 2 end
     base = base + 34
@@ -127,6 +129,15 @@ local function create()
     text:SetJustifyH("LEFT")
     text:SetWordWrap(true)
     tracker.text = text
+    -- Description détaillée de l'étape (facultative), sous l'étape courte.
+    -- Optional detailed description, under the short step text.
+    local details = tracker:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    details:SetPoint("TOPLEFT", text, "BOTTOMLEFT", 0, -4)
+    details:SetJustifyH("LEFT")
+    details:SetWordWrap(true)
+    details:SetTextColor(0.84, 0.80, 0.68)
+    details:Hide()
+    tracker.details = details
     local place = tracker:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     place:SetPoint("TOPLEFT", text, "BOTTOMLEFT", 0, -4)
     place:SetJustifyH("LEFT")
@@ -214,6 +225,7 @@ end
 function addon.UpdateTracker(fromTick)
     local step, route = addon.Nav.Step()
     local show = step and addon.settings().showTracker ~= false and not hiddenByContext()
+        and not addon.characterData().trackerHidden
     if not show then
         if tracker then tracker:Hide() end
         if addon.UpdateTarget and not fromTick then addon.UpdateTarget() end
@@ -248,6 +260,12 @@ function addon.UpdateTracker(fromTick)
             if #extra > 0 then mainText = mainText .. "\n" .. table.concat(extra, "\n") end
         end
         tracker.text:SetText(mainText)
+        local details = step.details
+        local showDetails = details and details ~= "" and addon.settings().showStepDetails ~= false
+        tracker.details:SetText(showDetails and details or "")
+        tracker.details:SetShown(showDetails and true or false)
+        tracker.place:ClearAllPoints()
+        tracker.place:SetPoint("TOPLEFT", showDetails and tracker.details or tracker.text, "BOTTOMLEFT", 0, -4)
         tracker.engineRow = route.engine and true or nil
         tracker.done:SetShown(route.engine and true or false)
         tracker.skip:SetShown(route.engine and true or false)
@@ -316,3 +334,19 @@ ticker:SetScript("OnUpdate", function(_, elapsed)
     end
 end)
 addon.routeTicker = ticker
+
+-- Masquer / afficher le cadre sans arrêter ni mettre en pause le guide (la
+-- flèche et le passage automatique continuent). / Hide or show the tracker
+-- without stopping or pausing the guide (arrow and auto-advance keep going).
+function addon.ToggleTrackerHidden()
+    local data = addon.characterData()
+    data.trackerHidden = not data.trackerHidden or nil
+    addon.UpdateTracker()
+    if data.trackerHidden then
+        addon.message(T("Cadre de suivi masqué : le guide continue (flèche et passage automatique). Maj ou Ctrl + clic sur l'icône pour l'afficher."))
+    else
+        addon.message(T("Cadre de suivi affiché."))
+    end
+    return data.trackerHidden == true
+end
+

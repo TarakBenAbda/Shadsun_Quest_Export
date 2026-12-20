@@ -89,6 +89,12 @@ Pour chaque option : « Reprendre ici », « Trajet de rattrapage » (étapes te
 
 Stratégie (Options > Guides) : **Suivre strictement** (aucune proposition), **Proposer un réalignement** (message quand tu changes de zone loin de l'étape), **Optimisé IA** (le message propose aussi l'export IA).
 
+## Cadre de suivi, description, banque (2.2.0)
+
+- **Masquer le cadre sans arrêter le guide** : Maj ou Ctrl + clic (gauche ou droit) sur l'icône de la minicarte. La flèche et le passage automatique continuent. Même geste pour le réafficher.
+- **Description des étapes** : l'étape reste courte ; quand l'itinéraire (`desc:`) ou le guide (`details`) fournit une description, elle s'affiche en dessous. Réglage : Options > « Afficher la description des étapes ».
+- **Banque** : le jeu ne donne son contenu que banque ouverte. Ouvre-la une fois chez un banquier ; ensuite, coche « Banque » dans l'export. La date du relevé est indiquée.
+
 ## Commandes
 
 `/shadsun guides` · `bibliotheque` · `importer` · `fait` (`fait confirmer`) · `passer [motif]` · `realigner` · `ia` · `patch` · `suivant` · `precedent` · `pause` · `stop` · `diag` · `lang fr|en|auto`.

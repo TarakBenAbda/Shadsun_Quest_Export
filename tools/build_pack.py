@@ -60,9 +60,14 @@ def parse_step(line):
         step["x"], step["y"] = float(coords.group(1)), float(coords.group(2))
     texts = []
     for col in cols[4:]:
-        m = re.match(r"^(niv|lvl|quete|quest|cible|target|source|etat|state)\s*:\s*(.*)$", col, re.I)
+        m = re.match(r"^(niv|lvl|quete|quest|cible|target|source|etat|state|desc|description|details|detail)\s*:\s*(.*)$", col, re.I)
         if m:
-            step["fields"][m.group(1).lower()] = m.group(2).strip()
+            key = m.group(1).lower()
+            if key in ("desc", "description", "details", "detail"):
+                previous = step["fields"].get("desc")
+                step["fields"]["desc"] = (previous + " " if previous else "") + m.group(2).strip()
+            else:
+                step["fields"][key] = m.group(2).strip()
         elif col:
             texts.append(col)
     step["text"] = " ".join(texts)
@@ -105,6 +110,9 @@ def route_to_guide(block, index, locale, texts):
                     action["type"] = "target"
                 action["targets"] = [{"names": {locale: name}} for name in names[:8]]
         step = {"id": "%s.s%d" % (gid, n), "order": n, "actions": [action]}
+        if v1["fields"].get("desc"):
+            texts[key + ".details"] = v1["fields"]["desc"]
+            step["detailsKey"] = key + ".details"
         if v1.get("mapId"):
             step["zoneMapId"] = v1["mapId"]
         steps.append(step)

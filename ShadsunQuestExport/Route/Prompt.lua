@@ -22,11 +22,11 @@ Règles :
 
 #SQE-ITINERAIRE v1
 titre: <Zone principale> - <but> (niv. <min>-<max>)
-1 | <action> | <Zone> #<carte> | <x y> | niv:<niveau> | <description> | quete:<ID> | cible:<nom du PNJ ou du monstre> | source:<questie|export|web|estimé>
+1 | <action> | <Zone> #<carte> | <x y> | niv:<niveau> | <étape courte> | desc:<description détaillée> | quete:<ID> | cible:<nom du PNJ ou du monstre> | source:<questie|export|web|estimé>
 #FIN
 
 Actions : aller, parler, tuer, ramasser, utiliser, accepter, rendre, vol, bateau, foyer, entraîner, marchand, note.
-Les coordonnées (x y, de 0 à 100, point décimal), niv:, quete:, cible: et source: sont facultatifs. Relie chaque étape de quête à son ID avec quete:. cible: donne le nom exact du PNJ ou du monstre tel qu'il s'affiche dans le jeu (en français pour un client français) ; plusieurs noms séparés par des virgules (par exemple les différents monstres à tuer pour une même quête, du plus important au moins important) : l'add-on affiche un bouton « Cibler » par nom, chacun avec son propre marqueur.
+Les coordonnées (x y, de 0 à 100, point décimal), niv:, desc:, quete:, cible: et source: sont facultatifs. Garde l'étape courte (moins de 60 caractères) et mets les détails (repères concrets, où trouver le PNJ, pièges) dans desc:, sans le caractère |. Relie chaque étape de quête à son ID avec quete:. cible: donne le nom exact du PNJ ou du monstre tel qu'il s'affiche dans le jeu (en français pour un client français) ; plusieurs noms séparés par des virgules (par exemple les différents monstres à tuer pour une même quête, du plus important au moins important) : l'add-on affiche un bouton « Cibler » par nom, chacun avec son propre marqueur.
 Changement de zone : une étape à part (vol, bateau, foyer) dont la zone est la DESTINATION, sans coordonnées. L'add-on dirige la flèche vers le maître de vol le plus proche et passe à l'étape suivante en arrivant dans cette zone.
 La ligne titre: est obligatoire : c'est le nom du guide dans l'add-on. Forme : zone principale, tiret, but en quelques mots, niveaux entre parenthèses (exemple : « Rives Claires - fin des quêtes en cours (niv. 39-40) »). Moins de 60 caractères, unique pour chaque itinéraire.
 N'utilise pas de flèches ni de symboles spéciaux (→, ≈, emoji) : écris « vers ».
@@ -45,11 +45,11 @@ Rules:
 
 #SQE-ROUTE v1
 title: <Main zone> - <goal> (lvl <min>-<max>)
-1 | <action> | <Zone> #<map> | <x y> | lvl:<level> | <description> | quest:<ID> | target:<NPC or creature name> | source:<questie|export|web|estimate>
+1 | <action> | <Zone> #<map> | <x y> | lvl:<level> | <short step> | desc:<detailed description> | quest:<ID> | target:<NPC or creature name> | source:<questie|export|web|estimate>
 #END
 
 Actions: go, talk, kill, loot, use, accept, turnin, fly, boat, hearth, train, vendor, note.
-Coordinates (x y, 0 to 100, dot decimal), lvl:, quest:, target: and source: are optional. Link every quest step to its ID with quest:. target: is the exact NPC or creature name as shown in the game client; several names separated by commas (for example the different creatures to kill for one quest, most important first): the add-on shows one Target button per name, each with its own marker.
+Coordinates (x y, 0 to 100, dot decimal), lvl:, desc:, quest:, target: and source: are optional. Keep the step short (under 60 characters) and put details (concrete landmarks, where to find the NPC, pitfalls) in desc:, without the | character. Link every quest step to its ID with quest:. target: is the exact NPC or creature name as shown in the game client; several names separated by commas (for example the different creatures to kill for one quest, most important first): the add-on shows one Target button per name, each with its own marker.
 Zone change: its own step (fly, boat, hearth) whose zone is the DESTINATION, without coordinates. The add-on points the arrow to the nearest flight master and moves on when you arrive in that zone.
 The title: line is required: it becomes the guide name in the add-on. Form: main zone, dash, goal in a few words, levels in brackets (example: "Riverglades - finish current quests (lvl 39-40)"). Under 60 characters, unique for each route.
 Do not use arrows or special symbols (→, ≈, emoji): write "to".

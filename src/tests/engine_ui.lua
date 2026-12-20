@@ -198,3 +198,23 @@ local enOverflow = H.overflowingButtons()
 check("Aucun texte de bouton qui dépasse (anglais)", #enOverflow == 0, table.concat(enOverflow, " ; "))
 check("Aucune erreur interceptée (anglais)", errors(ns) == 0, lastError(ns))
 
+
+block("Interface : description détaillée d'une étape de pack (2.2.0)")
+ns = boot({extra = function() H.richAPI(); H.tomtomAPI(); H.movementAPI() end})
+local J = ns.Json
+local detailed = J.NewObject({schemaVersion = 1, packId = "test.details", revision = "1", game = "FOREVER", sourceLocale = "frFR",
+    texts = J.NewObject({frFR = J.NewObject({t = "Détails", s1 = "Aller au ponton", d1 = "Longe la rivière, le ponton est derrière l'auberge."}),
+        enUS = J.NewObject({s1 = "Go to the pier", d1 = "Follow the river, the pier is behind the inn."})}),
+    guides = J.NewArray({J.NewObject({guideId = "g", titleKey = "t", steps = J.NewArray({
+        J.NewObject({id = "s1", order = 1, detailsKey = "d1", actions = J.NewArray({J.NewObject({id = "a1", type = "note", textKey = "s1"})})}),
+        J.NewObject({id = "s2", order = 2, details = "Texte direct.", actions = J.NewArray({J.NewObject({id = "a2", type = "note", text = "Étape 2"})})})})})})})
+local dtx = ns.Import.AnalyzePack(detailed)
+check("Pack avec detailsKey et details : valide, sans avertissement de champ inconnu", dtx.ok and #dtx.report.warnings == 0,
+    dtx.report.warnings[1] and dtx.report.warnings[1].message)
+ns.Import.Commit(dtx.id, "import")
+ns.Nav.ActivateKey("pack:test.details/g")
+local tf = ns.TrackerFrame()
+check("Guide de pack : description sous l'étape (texte du pack)", tf.details:IsShown() and has(tf.details.__text, "derrière l'auberge"))
+ns.GuideRuntime.Done(true)
+check("Description directe (champ details) affichée", has(tf.details.__text, "Texte direct."))
+check("Aucune erreur interceptée", errors(ns) == 0, lastError(ns))

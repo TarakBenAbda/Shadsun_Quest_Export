@@ -46,7 +46,7 @@ Hashes (SHA-256, lowercase hex): `topology` = canonical pack **without** `texts`
 - **texts**: locale → key → text. Every displayed text goes through a key (`titleKey`, `textKey`, `nameKey`, `landmarkKey`). Fallback: enGB ↔ enUS, then the source locale. Game links and UI codes (`|H…|h`, `|K…|k`, `|A…|a`) are stripped on display.
 - **metadata**: author, rights, license and provenance are kept and shown as declared. `allowExport: false` forbids exporting the pack from the add-on; `testOnly: true` marks a test pack.
 - **Guide**: `guideId`, `titleKey`, `steps` required; `descriptionKey`, `categories`, `tags`, `folder` (suggested folder path), `factions`, `classes`, `races`, `level`, `eligibility`, `internal` (called by other guides, hidden by default), `transitions` (`{to: {packId?, guideId, stepId?}, when?, labelKey?}`).
-- **Step**: `id`, `order` (integer ≥ 1, unique in the guide), `actions` (at least one); `eligibility`, `prerequisites`, `labels`, `parallel`, `optional`, `completion`, `loop`, `textKey`, `zoneMapId`, `level`.
+- **Step**: `id`, `order` (integer ≥ 1, unique in the guide), `actions` (at least one); `eligibility`, `prerequisites`, `labels`, `parallel`, `optional`, `completion`, `loop`, `textKey`, `detailsKey` or `details` (detailed description shown under the short step, 2.2.0), `zoneMapId`, `level`.
 - **Action**: `id`, `type` and the registry parameters; common: `textKey`, `text`, `completion`, `optional`, `eligibility`, `verification`, `source`.
 - **Extensions**: an `extensions` object or any `x-` field is kept and ignored. Any other unknown field is kept with a warning.
 - **No progress in a pack**: each character's states are stored separately, per `packId/guideId@revision`.

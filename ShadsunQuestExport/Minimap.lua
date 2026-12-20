@@ -83,6 +83,13 @@ function addon.CreateMinimapButton(refreshExport)
     local menu
     button:SetScript("OnClick", function(self, mouseButton)
         GameTooltip:Hide()
+        -- Maj ou Ctrl + clic (gauche ou droit) : masquer / afficher le cadre de suivi.
+        -- Shift or Ctrl + click (left or right): hide / show the tracker.
+        if (IsShiftKeyDown and IsShiftKeyDown()) or (IsControlKeyDown and IsControlKeyDown()) then
+            if menu then menu:Hide() end
+            addon.ToggleTrackerHidden()
+            return
+        end
         if mouseButton == "RightButton" then
             menu = menu or createMenu(refreshExport, self)
             if menu:IsShown() then menu:Hide() else menu:Show() end
@@ -96,6 +103,8 @@ function addon.CreateMinimapButton(refreshExport)
         GameTooltip:SetText("Shadsun Quest Export")
         GameTooltip:AddLine(T("Clic gauche : ouvrir ou fermer l’export."), 1, 1, 1)
         GameTooltip:AddLine(T("Clic droit : menu des actions."), 1, 1, 1)
+        GameTooltip:AddLine(addon.characterData().trackerHidden and T("Maj ou Ctrl + clic : afficher le cadre de suivi.")
+            or T("Maj ou Ctrl + clic : masquer le cadre de suivi (le guide continue)."), 1, 1, 1)
         GameTooltip:AddLine(T("Glisser : déplacer l’icône."), 0.8, 0.8, 0.8)
         local step, route = addon.Nav.Step()
         if step then

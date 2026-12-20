@@ -710,7 +710,7 @@ def _check_action(r, action, path, ctx):
 
 
 _STEP_KNOWN = {"id", "order", "eligibility", "prerequisites", "labels", "parallel", "optional", "completion", "loop",
-               "actions", "textKey", "zoneMapId", "level", "extensions", "text"}
+               "actions", "textKey", "zoneMapId", "level", "extensions", "text", "detailsKey", "details"}
 
 
 def _check_step(r, step, path, ctx):
@@ -782,6 +782,10 @@ def _check_step(r, step, path, ctx):
                 _check_condition(r, loop["while"], path + ".loop.while", ctx, 1)
     if "textKey" in step:
         _check_param(r, "textKey", step["textKey"], path + ".textKey", ctx)
+    if "detailsKey" in step:
+        _check_param(r, "textKey", step["detailsKey"], path + ".detailsKey", ctx)
+    if "details" in step and not isinstance(step["details"], str):
+        r.error(path + ".details", "bad_type", "texte attendu")
     if "zoneMapId" in step:
         _check_param(r, "mapId", step["zoneMapId"], path + ".zoneMapId", ctx)
     if "labels" in step:

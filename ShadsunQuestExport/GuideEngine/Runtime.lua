@@ -84,6 +84,11 @@ function Runtime.DisplayStep(step, position, states)
         quest = primary and primary.questId}
     local extra = #(step.actions or {}) - 1
     if extra > 0 then display.text = display.text .. " " .. T("(+%d action(s))", extra) end
+    -- Description détaillée (facultative) : l'étape reste courte.
+    -- Optional detailed description: the step text stays short.
+    local details = step.detailsKey and addon.Texts.Resolve(active.pack, step.detailsKey, nil, active.overlay)
+    details = details or (type(step.details) == "string" and step.details) or nil
+    if details and details ~= "" then display.details = addon.Texts.Sanitize(details) end
     local mapID, x, y, verified, raw = nil, nil, nil, false, nil
     if coordAction then mapID, x, y, verified, raw = coordsOf(coordAction) end
     if mapID then

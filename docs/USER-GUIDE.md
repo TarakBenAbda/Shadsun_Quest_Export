@@ -87,6 +87,12 @@ For each option: "Resume here", "Catch-up route" (temporary steps, through verif
 
 Strategy (Options > Guides): **Follow strictly** (no suggestion), **Suggest a realignment** (message when you change zone away from the step), **AI-optimised** (the message also suggests the AI export).
 
+## Tracker, descriptions, bank (2.2.0)
+
+- **Hide the tracker without stopping the guide**: Shift or Ctrl + click (left or right) on the minimap icon. Arrow and auto-advance keep going. Same gesture to show it again.
+- **Step descriptions**: the step stays short; when the route (`desc:`) or guide (`details`) provides a description, it is shown underneath. Setting: Options > "Show step descriptions".
+- **Bank**: the game only provides its contents while the bank is open. Open it once at a banker, then tick "Bank" in the export. The capture date is shown.
+
 ## Commands
 
 `/shadsun guides` · `library` · `import` · `done` (`done confirm`) · `skip [reason]` · `realign` · `ai` · `patch` · `next` (`suivant`) · `prev` (`precedent`) · `pause` · `stop` · `diag` · `lang fr|en|auto`.

@@ -41,7 +41,7 @@ local text = exportText()
 check("/shadsun complet : fenêtre et en-tête", ShadsunQuestExportWindow:IsShown() and has(text, "Personnage : Aurelia | Niveau : 39"))
 check("En-tête de contexte pour l'IA (Forever, interface)", has(text, "World of Warcraft: Forever (interface 16001)") and has(text, "À lire :"))
 check("Aucune section en erreur interne", count(text, "Données indisponibles pour cet export") == 0)
-check("21 catégories, dont « Itinéraire en cours »", #ns.exportCategories == 21 and has(text, "== Itinéraire en cours =="))
+check("22 catégories, dont « Itinéraire en cours »", #ns.exportCategories == 22 and has(text, "== Itinéraire en cours =="))
 check("Aucune erreur interceptée", errors(ns) == 0, lastError(ns))
 
 block("Corrections tirées de l'export réel")
@@ -631,6 +631,64 @@ SlashCmdList.SHADSUNQUESTEXPORT("RÉSUMÉ")
 check("« /shadsun RÉSUMÉ » reconnu", M.printed[1] == nil, M.printed[1])
 SlashCmdList.SHADSUNQUESTEXPORT("aide")
 check("Aide listée", has(M.printed[1], "route") and has(M.printed[1], "lang"))
+
+block("Banque (2.2.0)")
+ns = boot({ extra = richAPI })
+SlashCmdList.SHADSUNQUESTEXPORT("complet")
+check("Banque jamais ouverte : l'export le dit, rien d'inventé", has(exportText(), "Aucun relevé : ouvre ta banque"))
+M.FireEvent("BANKFRAME_OPENED")
+M.RunTimers()
+local bank = ShadsunQuestExportCharacter.bank
+check("Ouverture de la banque : contenu relevé (banque -1, trousseau exclu)", bank and bank.containers[1].bag == -1
+    and bank.containers[1].slots == 24 and bank.containers[1].items[1].id == 6948 and #bank.containers == 1)
+M.FireEvent("BANKFRAME_CLOSED")
+local savedInfo = C_Container.GetContainerItemInfo
+C_Container.GetContainerItemInfo = function() return nil end
+M.FireEvent("BAG_UPDATE_DELAYED")
+check("Banque fermée : le relevé n'est pas écrasé", ShadsunQuestExportCharacter.bank.containers[1].items[1].id == 6948)
+C_Container.GetContainerItemInfo = savedInfo
+SlashCmdList.SHADSUNQUESTEXPORT("complet")
+text = exportText()
+check("Export : section Banque, date du relevé, cases et total par objet", has(text, "== Banque (dernier relevé) ==")
+    and has(text, "Relevé : ") and has(text, "Banque (conteneur -1) | 10 places libres sur 24")
+    and has(text, "- Case 1 : Pierre de foyer (#6948) × 1") and has(text, "Total par objet (1 objets différents, 1 cases occupées sur 24)"),
+    text:match("== Banque.-\n\n") or "section absente")
+check("Sacs portés : la banque reste exclue", not has(text, "(sac -1)"))
+local v2 = ns.AIContext.Build({mode = "quick"})
+check("Export IA v2 : banque (date et objets)", v2.inventory.bank.items[1].itemId == 6948 and v2.inventory.bank.coverage == "snapshot_at_last_bank_visit")
+check("Aucune erreur interceptée", errors(ns) == 0, lastError(ns))
+ns = boot({ extra = function() richAPI({ bagNames = { [-1] = "Trousseau de clés" } }); _G.Enum = {} end })
+M.FireEvent("BANKFRAME_OPENED")
+check("Forever : le trousseau (-1) n'est jamais pris pour la banque", ShadsunQuestExportCharacter.bank == nil)
+
+block("Description des étapes et cadre masquable (2.2.0)")
+ns = boot({ extra = function() richAPI(); tomtomAPI(); movementAPI() end })
+local described = ns.Route.Parse("#SQE-ITINERAIRE v1\ntitre: Détails\n1 | aller | Rives Claires #2548 | 40 40 | Rejoindre le ponton | desc:Longe la rivière vers l'est, puis prends le ponton en bois près de l'auberge.\n2 | parler | Rives Claires #2548 | 41 41 | Parler à Benjy\n3 | aller | Rives Claires #2548 | 60 60 | Retour\n4 | aller | Rives Claires #2548 | 70 70 | Fin\n#FIN")
+check("Champ « desc: » lu à part du texte court", described.steps[1].text == "Rejoindre le ponton"
+    and has(described.steps[1].details, "ponton en bois") and described.steps[2].details == nil)
+check("Réécriture v1 : la description est conservée", has(ns.Route.ToText(described), "desc:Longe la rivière"))
+ns.Nav.Save(described)
+local frame = ns.TrackerFrame()
+check("Cadre de suivi : étape courte et description en dessous", frame.text.__text:find("Rejoindre le ponton", 1, true) == 1
+    and frame.details:IsShown() and has(frame.details.__text, "ponton en bois"))
+ShadsunQuestExportSettings.showStepDetails = false
+ns.UpdateTracker()
+check("Option : description masquable", not frame.details:IsShown())
+ShadsunQuestExportSettings.showStepDetails = nil
+ns.Nav.Next()
+check("Étape sans description : bloc absent", not frame.details:IsShown())
+_G.IsShiftKeyDown = function() return true end
+ShadsunQuestExportMinimapButton:Click("LeftButton")
+_G.IsShiftKeyDown = nil
+check("Maj + clic sur l'icône : cadre masqué, guide ni arrêté ni en pause", not frame:IsShown() and ns.Nav.Active() ~= nil
+    and not ns.Nav.IsPaused() and not (ShadsunQuestExportWindow and ShadsunQuestExportWindow:IsShown()))
+ns.Nav.Next()
+check("Cadre masqué : le guide avance toujours", ns.Nav.Active() and ns.Nav.Active().current == 3 and not frame:IsShown())
+_G.IsControlKeyDown = function() return true end
+ShadsunQuestExportMinimapButton:Click("RightButton")
+_G.IsControlKeyDown = nil
+check("Ctrl + clic droit : cadre de nouveau affiché", frame:IsShown())
+check("Aucune erreur interceptée", errors(ns) == 0, lastError(ns))
 
 block("Volume")
 ns = boot({ extra = function() richAPI({ completed = 6000 }); questieAPI() end })

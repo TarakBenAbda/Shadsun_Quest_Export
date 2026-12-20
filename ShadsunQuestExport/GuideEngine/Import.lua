@@ -589,6 +589,10 @@ function Import.RouteToPack(route, packId)
             end
         end
         local native = Json.NewObject({id = ("s%d"):format(index), order = index, actions = Json.NewArray({action})})
+        if step.details and step.details ~= "" then
+            texts[("s%d.details"):format(index)] = step.details
+            native.detailsKey = ("s%d.details"):format(index)
+        end
         if step.mapID then native.zoneMapId = step.mapID end
         steps[#steps + 1] = native
     end

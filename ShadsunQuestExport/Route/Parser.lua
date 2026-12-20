@@ -53,6 +53,7 @@ local fieldKeys = {
     source = "source", src = "source",
     etat = "state", state = "state", status = "state",
     cible = "target", target = "target", pnj = "target", npc = "target", mob = "target",
+    desc = "details", description = "details", details = "details", detail = "details",
 }
 local sourceWords = {
     questie = "questie", export = "export", jeu = "export", game = "export",
@@ -129,6 +130,10 @@ local function parseField(step, field, description)
         step.state = stateWords[norm(value)]
     elseif internal == "target" then
         step.target = addon.text(value)
+    elseif internal == "details" then
+        -- Plusieurs « desc: » s'ajoutent. / Several "desc:" fields are joined.
+        local text = addon.text(value)
+        if text then step.details = step.details and (step.details .. " " .. text) or text end
     end
 end
 
@@ -363,6 +368,7 @@ function R.ToText(route, withState)
         if step.quest then fields[#fields + 1] = (english and "quest:" or "quete:") .. step.quest end
         if step.target then fields[#fields + 1] = (english and "target:" or "cible:") .. step.target end
         if step.source then fields[#fields + 1] = "source:" .. step.source end
+        if step.details and step.details ~= "" then fields[#fields + 1] = "desc:" .. step.details:gsub("|", "/") end
         if withState then
             local state = index < (route.current or 1) and (english and "done" or "fait")
                 or index == (route.current or 1) and (english and "current" or "en cours")

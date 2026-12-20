@@ -1,5 +1,11 @@
 # Changelog — Shadsun Quest Export
 
+## 2.2.0 — December 2026
+- Export: new "Bank" category. Bank and bank bag contents are captured at each visit to a banker (the game only provides them while the bank is open) and exported with the capture date, slot by slot, then as a total per item. Also in the v2 AI export (`inventory.bank`).
+- Minimap icon: Shift or Ctrl + click (left or right) hides the tracker without stopping or pausing the guide; the arrow and auto-advance keep going. Same gesture to show it.
+- Tracker: detailed description under the short step (`desc:` field in routes, `details` / `detailsKey` in packs and patches). "Show step descriptions" setting in Options.
+- Instructions for Claude, ChatGPT and other AIs: short steps, details in `desc:`, bank taken into account.
+
 ## 2.1.0 — December 2026
 - Import: a large paste (several hundred KB) no longer freezes the game; the text is kept in memory and the box shows only a preview. Headers pasted without a line break are accepted.
 - End of guide with open persistent objectives: the displayed step is the last one applicable to the character, never a step for another faction or class.

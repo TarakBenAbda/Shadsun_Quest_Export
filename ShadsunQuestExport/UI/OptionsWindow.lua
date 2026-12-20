@@ -120,13 +120,16 @@ local function build(parent)
         function(value) addon.settings().previewCount = value; addon.UpdateTracker() end, 60)
     preview:SetPoint("LEFT", previewLabel, "RIGHT", 8, 0)
     check(T("Son et message à chaque étape"), nil, "announce", right, -130, true)
+    check(T("Afficher la description des étapes"),
+        T("Texte détaillé sous l'étape courte, quand l'itinéraire ou le guide en fournit une."),
+        "showStepDetails", right, -154, true, function() addon.UpdateTracker() end)
 
-    section(T("Ciblage"), right, -170)
+    section(T("Ciblage"), right, -194)
     check(T("Bouton « Cibler » sous le cadre de suivi"),
         T("Cible le PNJ ou le monstre de l'étape quand tu cliques (ou par raccourci). Mis à jour hors combat."),
-        "targetButton", right, -190, true, function() addon.UpdateTarget() end)
+        "targetButton", right, -214, true, function() addon.UpdateTarget() end)
     local markerLabel = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    markerLabel:SetPoint("TOPLEFT", right, -220)
+    markerLabel:SetPoint("TOPLEFT", right, -244)
     markerLabel:SetText(T("Marqueur posé sur la cible :"))
     local marker = W.Dropdown(parent, addon.MarkerOptions(), function()
         local value = addon.settings().targetMarker
@@ -135,9 +138,9 @@ local function build(parent)
     end, function(value) addon.settings().targetMarker = value; addon.UpdateTarget() end, 110)
     marker:SetPoint("LEFT", markerLabel, "RIGHT", 8, 0)
 
-    section(T("Guides importés"), right, -260)
+    section(T("Guides importés"), right, -284)
     local arrivalLabel = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    arrivalLabel:SetPoint("TOPLEFT", right, -284)
+    arrivalLabel:SetPoint("TOPLEFT", right, -308)
     arrivalLabel:SetText(T("Point non vérifié :"))
     local arrival = W.Dropdown(parent, {{"auto", T("Valider à l'arrivée")}, {"confirm", T("Demander une confirmation")}},
         function() return addon.settings().unverifiedArrival or "auto" end,
