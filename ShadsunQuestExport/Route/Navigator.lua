@@ -119,15 +119,11 @@ local function hookTomTom(tomtom)
     hooked = true
     hooksecurefunc(tomtom, "SetCrazyArrow", function(_, uid, distance, title)
         if reasserting or uid == nil or uid == currentUID then return end
-        lastForeign = {uid = uid, distance = distance, title = title}
+        -- Un de nos repères « toutes les étapes » n'est pas une cible étrangère.
+        -- One of our "all steps" pins is not a foreign target.
+        if not addon.IsOwnPin(uid) then lastForeign = {uid = uid, distance = distance, title = title} end
         if not currentUID or addon.settings().arrowPriority == false then return end
-        local function reassert()
-            if not currentUID then return end
-            reasserting = true
-            pcall(tomtom.SetCrazyArrow, tomtom, currentUID, addon.settings().arriveDistance or 15, currentTitle)
-            reasserting = false
-        end
-        if C_Timer and C_Timer.After then C_Timer.After(0, reassert) else reassert() end
+        if C_Timer and C_Timer.After then C_Timer.After(0, addon.ReassertArrow) else addon.ReassertArrow() end
     end)
 end
 
@@ -160,7 +156,7 @@ local function setWaypoint(target)
     if (mode == "auto" or mode == "tomtom") and type(tomtom) == "table" and tomtom.AddWaypoint then
         local ok, uid = pcall(tomtom.AddWaypoint, tomtom, target.mapID, target.x / 100, target.y / 100, {
             title = target.title, persistent = false, minimap = true, world = true, crazy = true,
-            from = "Shadsun Quest Export",
+            cleardistance = 0, from = "Shadsun Quest Export",
         })
         if ok and uid then
             currentUID, currentTitle = uid, target.title
@@ -210,14 +206,44 @@ local function setPins(route)
     -- Permanent option, or the tracker's "all steps" view (also on the minimap).
     local overview = addon.routeOverview == true
     if not route or not (addon.settings().mapPins or overview) or type(tomtom) ~= "table" or not tomtom.AddWaypoint then return end
+    local target = addon.currentTarget
     for index, step in ipairs(route.steps) do
-        if index > (route.current or 1) and step.x and step.mapID and not step.done then
+        local onTarget = target and target.mapID == step.mapID and target.x == step.x and target.y == step.y
+        if index > (route.current or 1) and step.x and step.mapID and not step.done and not onTarget then
             local ok, uid = pcall(tomtom.AddWaypoint, tomtom, step.mapID, step.x / 100, step.y / 100, {
                 title = T("Étape %d", index) .. ((step.text and step.text ~= "") and (" · " .. step.text) or ""),
-                persistent = false, minimap = overview, world = true, crazy = false, from = "Shadsun Quest Export",
+                persistent = false, minimap = overview, world = true, crazy = false, cleardistance = 0,
+                from = "Shadsun Quest Export",
             })
-            if ok and uid then pinUIDs[#pinUIDs + 1] = uid end
+            if ok and uid and uid ~= currentUID then pinUIDs[#pinUIDs + 1] = uid end
         end
+    end
+end
+
+function addon.IsOwnPin(uid)
+    for _, pin in ipairs(pinUIDs) do if pin == uid then return true end end
+    return false
+end
+
+-- Remet la flèche sur l'étape en cours ; si TomTom a retiré notre repère,
+-- il est reposé. / Puts the arrow back on the current step; re-adds our
+-- waypoint if TomTom removed it.
+function addon.ReassertArrow()
+    local tomtom = rawget(_G, "TomTom")
+    if type(tomtom) ~= "table" or not currentUID or Nav.IsPaused() then return end
+    if addon.settings().arrowPriority == false then return end
+    if tomtom.IsValidWaypoint then
+        local ok, valid = pcall(tomtom.IsValidWaypoint, tomtom, currentUID)
+        if ok and valid == false then
+            currentUID = nil
+            setWaypoint(addon.currentTarget)
+            return
+        end
+    end
+    if tomtom.SetCrazyArrow then
+        reasserting = true
+        pcall(tomtom.SetCrazyArrow, tomtom, currentUID, addon.settings().arriveDistance or 15, currentTitle)
+        reasserting = false
     end
 end
 
@@ -271,18 +297,18 @@ function Nav.Refresh()
         setPins(nil)
         if hadOurs then restoreForeignArrow() end
     else
+        clearPins()
         addon.currentTarget = targetFor(step, route)
         addon.navMode = step and setWaypoint(addon.currentTarget) or (clearWaypoint() or "none")
         if not step and hadOurs then restoreForeignArrow() end
         setPins(step and route)
+        -- Ajouter des points peut déplacer la flèche : elle revient sur l'étape.
+        -- Adding pins may move the arrow: put it back on the step.
+        if step and addon.navMode == "tomtom" then addon.ReassertArrow() end
     end
     if addon.UpdateTracker then addon.UpdateTracker() end
     if addon.UpdateTarget then addon.UpdateTarget() end
     if addon.ClearExportCache then addon.ClearExportCache() end
-    if addon.MapOverlay then
-        local ok, err = pcall(addon.MapOverlay.Render)
-        if not ok then addon.recordError("MapOverlay", err) end
-    end
 end
 
 -- -----------------------------------------------------------------------------
@@ -564,9 +590,24 @@ local function zoneApplies(step)
     return step.mapID and (zoneActions[step.action] or (step.action == "go" and not step.x))
 end
 
+local lastCheck = 0
 function Nav.Tick()
     local step = Nav.Step()
     if not step or Nav.IsPaused() then return end
+    -- Toutes les 2 s : notre repère existe-t-il encore dans TomTom ?
+    -- Every 2 s: does our waypoint still exist in TomTom?
+    local now = addon.read(GetTime) or 0
+    if currentUID and now - lastCheck >= 2 then
+        lastCheck = now
+        local tomtom = rawget(_G, "TomTom")
+        if type(tomtom) == "table" and tomtom.IsValidWaypoint then
+            local ok, valid = pcall(tomtom.IsValidWaypoint, tomtom, currentUID)
+            if ok and valid == false then
+                currentUID = nil
+                setWaypoint(addon.currentTarget)
+            end
+        end
+    end
     local settings = addon.settings()
     if step.engine then
         -- Guide de pack : l'arrivée est transmise au moteur (déplacement seul).

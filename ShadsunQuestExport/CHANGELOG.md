@@ -1,5 +1,9 @@
 # Journal des modifications — Shadsun Quest Export
 
+## 2.3.1 — décembre 2026
+- Flèche TomTom : elle revient toujours sur l'étape en cours. Les repères « toutes les étapes » sont retirés avant de poser la flèche et ne sont plus pris pour la cible d'un autre add-on ; si TomTom supprime notre repère (arrivée) ou détourne la flèche, l'add-on la rétablit (vérification toutes les 2 secondes) ; Pause puis Reprendre la remettent en place.
+- Bouton carte du cadre de suivi : il n'ouvre plus la carte et ne dessine plus rien sur la carte du jeu (incompatible avec les add-ons de carte). Il pose seulement un repère TomTom par étape restante, sur la carte et la minicarte ; second clic : affichage normal. Sans TomTom, un message l'indique.
+
 ## 2.3.0 — décembre 2026
 - Cadre de suivi : nouveau bouton carte (en haut à droite). Il affiche toutes les étapes restantes : sur la carte du monde, points numérotés reliés par un trait (étape en cours en vert ; une étape dans une autre zone coupe le trait), et repères TomTom sur la carte et la minicarte. La carte s'ouvre sur la zone de l'étape. Second clic : retour à l'affichage normal (une seule flèche).
 

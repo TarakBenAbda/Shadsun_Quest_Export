@@ -268,7 +268,12 @@ local function tomtomAPI()
             M.tomtom.active = M.tomtom.active + 1
             return uid
         end,
-        RemoveWaypoint = function() M.tomtom.removed = M.tomtom.removed + 1; M.tomtom.active = M.tomtom.active - 1 end,
+        RemoveWaypoint = function(_, uid)
+            M.tomtom.removed = M.tomtom.removed + 1; M.tomtom.active = M.tomtom.active - 1
+            if type(uid) == "table" then uid.gone = true end
+            if M.tomtom.arrow == uid then M.tomtom.arrow = nil end
+        end,
+        IsValidWaypoint = function(_, uid) return type(uid) == "table" and not uid.gone end,
         SetCrazyArrow = function(_, uid) M.tomtom.arrow = uid end,
         AddWaypointOther = true,
     }

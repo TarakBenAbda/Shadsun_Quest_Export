@@ -690,33 +690,46 @@ _G.IsControlKeyDown = nil
 check("Ctrl + clic droit : cadre de nouveau affiché", frame:IsShown())
 check("Aucune erreur interceptée", errors(ns) == 0, lastError(ns))
 
-block("Toutes les étapes sur la carte (2.3.0)")
+block("Toutes les étapes sur la carte et flèche TomTom (2.3.1)")
 ns = boot({ extra = function() richAPI(); tomtomAPI(); movementAPI() end })
-local fakeMap = CreateFrame("Frame", "WorldMapFrame", UIParent)
-local fakeChild = CreateFrame("Frame", nil, fakeMap)
-fakeChild:SetSize(1000, 700)
-fakeMap.ScrollContainer = {Child = fakeChild}
-fakeMap.GetMapID = function(self) return self.mapID or 1429 end
-fakeMap.SetMapID = function(self, id) self.mapID = id end
-fakeMap:Hide()
-_G.ToggleWorldMap = function() if fakeMap:IsShown() then fakeMap:Hide() else fakeMap:Show() end end
+_G.WorldMapFrame, _G.ToggleWorldMap = nil, nil
 ns.Nav.Save(ns.Route.Parse("#SQE-ITINERAIRE v1\n1 | aller | Rives Claires #2548 | 10 10 | A\n2 | aller | Rives Claires #2548 | 20 20 | B\n3 | aller | Elwynn #1429 | 30 30 | C\n4 | aller | Rives Claires #2548 | 40 40 | D\n#FIN"))
 local tr = ns.TrackerFrame()
-check("Par défaut : une seule flèche, pas de vue d'ensemble", M.tomtom.active == 1 and not ns.MapOverlay.IsOn() and not tr.mapButton.glow:IsShown())
+local function arrowOn(text) return M.tomtom.arrow and not M.tomtom.arrow.gone and has(M.tomtom.arrow.title or "", text) end
+check("Par défaut : une seule flèche, sur l'étape en cours", M.tomtom.active == 1 and arrowOn("· A"))
 tr.mapButton:Click()
-check("Bouton carte : repères TomTom pour toutes les étapes restantes", ns.MapOverlay.IsOn() and M.tomtom.active == 4 and tr.mapButton.glow:IsShown())
-check("Bouton carte : carte du monde ouverte sur la zone de l'étape", fakeMap:IsShown() and fakeMap.mapID == 2548)
-check("Chemin dessiné : 3 points numérotés sur cette carte (l'étape d'une autre zone coupe le trait)", ns.MapOverlay.lastCount == 3)
+check("Bouton carte : un repère TomTom par étape restante, flèche toujours sur l'étape en cours",
+    ns.MapOverlay.IsOn() and M.tomtom.active == 4 and arrowOn("· A") and tr.mapButton.glow:IsShown())
+check("La carte du jeu n'est ni ouverte ni modifiée (compatible avec un add-on de carte)", _G.WorldMapFrame == nil)
 ns.Nav.Next()
-check("Étape suivante : le chemin se met à jour", ns.MapOverlay.lastCount == 2 and M.tomtom.active == 3)
+check("Étape suivante : repères mis à jour, flèche sur la nouvelle étape", M.tomtom.active == 3 and arrowOn("· B"))
+-- TomTom place la flèche sur un repère « toutes les étapes » (option « le plus proche ») : elle revient.
+local pin
+for _, uid in ipairs(M.tomtom.added) do if not uid.gone and has(uid.title or "", "Étape 4") then pin = uid end end
+TomTom:SetCrazyArrow(pin)
+M.RunTimers()
+check("Flèche détournée vers un repère : remise sur l'étape en cours", arrowOn("· B"))
+-- TomTom supprime notre repère (arrivée) : il est reposé.
+TomTom:RemoveWaypoint(M.tomtom.arrow)
+M.now = (M.now or 0) + 5
+ns.Nav.Tick()
+check("Repère supprimé par TomTom : reposé et flèche rétablie", arrowOn("· B"))
+ns.Nav.Pause()
+check("Pause : plus de repère de l'add-on", M.tomtom.active == 0)
+ns.Nav.Resume()
+check("Reprendre : flèche sur l'étape en cours et repères revenus", arrowOn("· B") and M.tomtom.active == 3)
 tr.mapButton:Click()
-check("Second clic : retour à l'affichage normal (une flèche, carte refermée)", not ns.MapOverlay.IsOn() and M.tomtom.active == 1
-    and not fakeMap:IsShown() and not tr.mapButton.glow:IsShown())
+check("Second clic : affichage normal, une seule flèche sur l'étape en cours", not ns.MapOverlay.IsOn() and M.tomtom.active == 1
+    and arrowOn("· B") and not tr.mapButton.glow:IsShown())
 tr.mapButton:Click()
 ns.Nav.Stop()
-check("Arrêter : la vue d'ensemble est retirée", not ns.MapOverlay.IsOn() and M.tomtom.active == 0)
-_G.WorldMapFrame, _G.ToggleWorldMap = nil, nil
+check("Arrêter : tout est retiré", not ns.MapOverlay.IsOn() and M.tomtom.active == 0)
 check("Aucune erreur interceptée", errors(ns) == 0, lastError(ns))
+_G.TomTom = nil
+ns = boot({ extra = function() richAPI(); movementAPI() end })
+ns.Nav.Save(ns.Route.Parse("#SQE-ITINERAIRE v1\n1 | aller | Rives Claires #2548 | 10 10 | A\n2 | aller | Rives Claires #2548 | 20 20 | B\n#FIN"))
+ns.TrackerFrame().mapButton:Click()
+check("Sans TomTom : message clair, vue non activée", not ns.MapOverlay.IsOn() and has(M.printed[#M.printed], "TomTom"))
 
 block("Volume")
 ns = boot({ extra = function() richAPI({ completed = 6000 }); questieAPI() end })

@@ -1019,5 +1019,7 @@ EN["Contenu de la banque et de ses sacs, relevé à ta dernière visite chez un 
 -- 2.3.0 : toutes les étapes sur la carte / all steps on the map
 EN["Revenir à l'affichage normal"] = "Back to the normal view"
 EN["Afficher toutes les étapes sur la carte"] = "Show all steps on the map"
-EN["Chemin restant sur la carte du monde (points numérotés reliés) et repères TomTom sur la carte et la minicarte."] = "Remaining path on the world map (numbered, connected dots) and TomTom pins on the map and minimap."
-EN["Toutes les étapes restantes sont affichées sur la carte. Clique de nouveau sur le bouton pour revenir à l'affichage normal."] = "All remaining steps are shown on the map. Click the button again to return to the normal view."
+EN["Un repère TomTom pour chaque étape restante, sur la carte et la minicarte. La flèche reste sur l'étape en cours."] = "One TomTom pin per remaining step, on the map and minimap. The arrow stays on the current step."
+EN["Afficher toutes les étapes demande l'add-on TomTom (repères sur la carte et la minicarte)."] = "Showing all steps needs the TomTom add-on (pins on the map and minimap)."
+EN["Toutes les étapes restantes ont un repère TomTom sur la carte et la minicarte ; la flèche reste sur l'étape en cours. Clique de nouveau pour revenir à l'affichage normal."] = "Every remaining step has a TomTom pin on the map and minimap; the arrow stays on the current step. Click again to return to the normal view."
+EN["Affichage normal : seule l'étape en cours a un repère."] = "Normal view: only the current step has a waypoint."

@@ -89,7 +89,7 @@ Strategy (Options > Guides): **Follow strictly** (no suggestion), **Suggest a re
 
 ## Tracker, descriptions, bank (2.2.0)
 
-- **All steps on the map** (2.3.0): map button at the top right of the tracker. Remaining path on the world map (numbered, connected dots, current step in green) and TomTom pins on the map and minimap. Second click: back to the normal view.
+- **All steps on the map** (2.3.0): map button at the top right of the tracker. One TomTom pin (no arrow) per remaining step, on the map and minimap; the arrow stays on the current step. Nothing is drawn on the game map, so it works with map add-ons wherever TomTom shows its pins. TomTom required. Second click: back to the normal view.
 - **Hide the tracker without stopping the guide**: Shift or Ctrl + click (left or right) on the minimap icon. Arrow and auto-advance keep going. Same gesture to show it again.
 - **Step descriptions**: the step stays short; when the route (`desc:`) or guide (`details`) provides a description, it is shown underneath. Setting: Options > "Show step descriptions".
 - **Bank**: the game only provides its contents while the bank is open. Open it once at a banker, then tick "Bank" in the export. The capture date is shown.

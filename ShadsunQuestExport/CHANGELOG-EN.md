@@ -1,5 +1,9 @@
 # Changelog — Shadsun Quest Export
 
+## 2.3.1 — December 2026
+- TomTom arrow: it always returns to the current step. "All steps" pins are removed before the arrow is set and are no longer taken for another add-on's target; if TomTom removes our waypoint (arrival) or redirects the arrow, the add-on restores it (checked every 2 seconds); Pause then Resume put it back.
+- Tracker map button: it no longer opens the map or draws on the game map (incompatible with map add-ons). It only places one TomTom pin per remaining step, on the map and minimap; second click: normal view. Without TomTom, a message says so.
+
 ## 2.3.0 — December 2026
 - Tracker: new map button (top right). It shows every remaining step: on the world map, numbered dots joined by a line (current step in green; a step in another zone breaks the line), and TomTom pins on the map and minimap. The map opens on the step's zone. Second click: back to the normal view (a single arrow).
 
