@@ -43,6 +43,13 @@ function addon.TargetNames(step)
         end
     end
     if not step then return names end
+    -- Cible choisie dans la fenêtre du donjon (3.0), pour l'étape en cours.
+    -- Target chosen in the dungeon window, for the current step.
+    local override = addon.targetOverride
+    if override and override.step == step then
+        for _, name in ipairs(override.names) do add(name) end
+        if #names > 0 then return names end
+    end
     if step.target then
         for name in (step.target .. ","):gmatch("(.-),") do add(name) end
     end
