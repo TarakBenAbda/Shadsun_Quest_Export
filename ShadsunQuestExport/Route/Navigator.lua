@@ -328,30 +328,51 @@ local function questState(questID)
 end
 
 function Nav.StepDone(step)
-    if not step.quest then return false end
-    local completed, inLog, objectives = questState(step.quest)
-    if completed then return true end
-    if step.action == "accept" then return inLog end
-    if step.action == "kill" or step.action == "loot" or step.action == "use" then return objectives end
-    return false
+    -- Fait, passé, non applicable, ou fin observée (3.0 : plusieurs quêtes et objets).
+    -- Done, skipped, inapplicable, or observed completion.
+    return addon.RouteLogic.Passable(step)
 end
 
--- Marque les étapes faites et avance la position au premier pas utile.
--- Marks done steps and moves to the first useful step.
+-- Marque les étapes faites (même en avance) et avance au premier pas utile.
+-- Marks done steps (even ahead) and moves to the first useful step.
 function Nav.SkipDone(route, from)
     if not route or route.engine or addon.settings().skipDone == false then return 0 end
+    local logic = addon.RouteLogic
     local skipped = 0
     for _, step in ipairs(route.steps) do
-        local done = Nav.StepDone(step)
-        step.done = done or nil
+        if not step.done and logic.Observed(step) == true and logic.Eval(step.condition) ~= false then
+            step.done = true
+            step.doneAhead = true
+        end
     end
     local index = from or route.current or 1
-    while route.steps[index] and route.steps[index].done do
+    while route.steps[index] and Nav.StepDone(route.steps[index]) do
         index = index + 1
         skipped = skipped + 1
     end
     if route.steps[index] then route.current = index end
     return skipped
+end
+
+-- Passer l'étape avec un motif (jamais « faite »). / Skip with a reason.
+function Nav.Skip(reason)
+    local route = Nav.Active()
+    if route and route.engine then return addon.GuideRuntime.Skip(reason) end
+    local step = Nav.Step()
+    if not step then return end
+    step.skipped = reason and reason ~= "" and reason or T("Autre raison")
+    Nav.Next()
+end
+
+-- Réinitialiser l'étape en cours (ni faite ni passée). / Reset the current step.
+function Nav.ResetStep(index)
+    local route = Nav.Active()
+    if route and route.engine then return addon.GuideRuntime.Unmark() end
+    if not route then return end
+    local step = route.steps[index or route.current or 1]
+    if not step then return end
+    step.done, step.skipped, step.doneAhead = nil, nil, nil
+    Nav.Refresh()
 end
 
 -- Son discret et message à chaque changement d'étape (option).
@@ -468,10 +489,11 @@ function Nav.Next()
     -- L'étape quittée est faite ; on saute aussi celles déjà faites ensuite.
     -- The left step is done; already-done following steps are skipped too.
     local leaving = route.steps[route.current or 1]
-    if leaving then leaving.done = true end
+    if leaving and not leaving.skipped and addon.RouteLogic.Eval(leaving.condition) ~= false then leaving.done = true end
     local nextIndex = (route.current or 1) + 1
     while addon.settings().skipDone ~= false and route.steps[nextIndex] and Nav.StepDone(route.steps[nextIndex]) do
-        route.steps[nextIndex].done = true
+        local nextStep = route.steps[nextIndex]
+        if not nextStep.skipped and addon.RouteLogic.Eval(nextStep.condition) ~= false then nextStep.done = true end
         nextIndex = nextIndex + 1
     end
     if nextIndex > #route.steps then
@@ -488,7 +510,7 @@ function Nav.Prev()
     if route and route.engine then return addon.GuideRuntime.Prev() end
     if not route then return end
     local index = math.max(1, (route.current or 1) - 1)
-    if route.steps[index] then route.steps[index].done = nil end
+    if route.steps[index] then route.steps[index].done, route.steps[index].skipped = nil, nil end
     Nav.Go(index)
 end
 
@@ -662,29 +684,43 @@ function Nav.OnZoneChanged()
     end
 end
 
-local function questMatches(step, ...)
-    if not step or not step.quest then return false end
-    for index = 1, select("#", ...) do
-        if select(index, ...) == step.quest then return true end
-    end
-    return false
-end
-
+-- Événements de quêtes et de sacs : l'étape en cours avance quand sa fin est
+-- observée ; les étapes suivantes faites en avance sont repérées (3.0).
+-- Quest and bag events: the current step advances on observed completion;
+-- later steps done ahead are detected.
+local pendingCheck = false
 function Nav.OnQuestEvent(event, ...)
     local route = Nav.Active()
     if route and route.engine then return addon.GuideRuntime.OnEvent(event) end
-    if addon.settings().autoQuest == false or Nav.IsPaused() then return end
-    local step = Nav.Step()
-    if not step then return end
-    if event == "QUEST_ACCEPTED" and step.action == "accept" and questMatches(step, ...) then
-        Nav.Next()
-    elseif event == "QUEST_TURNED_IN" and step.action == "turnin" and questMatches(step, ...) then
-        Nav.Next()
-    elseif event == "QUEST_LOG_UPDATE" and step.quest
-        and (step.action == "kill" or step.action == "loot" or step.action == "use")
-        and C_QuestLog and addon.read(C_QuestLog.IsComplete, step.quest) == true then
-        Nav.Next()
+    local logic = addon.RouteLogic
+    if event == "QUEST_ACCEPTED" or event == "QUEST_TURNED_IN" then
+        for index = 1, select("#", ...) do
+            local id = select(index, ...)
+            if type(id) == "number" and id > 0 then
+                if event == "QUEST_ACCEPTED" then logic.seenAccepted[id] = true else logic.seenTurnedIn[id] = true end
+            end
+        end
     end
+    if addon.settings().autoQuest == false or Nav.IsPaused() or not route then return end
+    local immediate = event == "QUEST_ACCEPTED" or event == "QUEST_TURNED_IN"
+    if pendingCheck and not immediate then return end
+    pendingCheck = not immediate
+    local function run()
+        pendingCheck = false
+        local active = Nav.Active()
+        if not active or active.engine or Nav.IsPaused() then return end
+        local step = active.steps[active.current or 1]
+        if not step then return end
+        -- Étapes en avance (affichées « faite en avance » dans la liste).
+        for index = (active.current or 1) + 1, #active.steps do
+            local other = active.steps[index]
+            if not other.done and logic.Observed(other) == true and logic.Eval(other.condition) ~= false then
+                other.done, other.doneAhead = true, true
+            end
+        end
+        if logic.Observed(step) == true then Nav.Next() else Nav.Refresh() end
+    end
+    if immediate or not (C_Timer and C_Timer.After) then run() else C_Timer.After(0.3, run) end
 end
 
 -- -----------------------------------------------------------------------------

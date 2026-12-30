@@ -23,7 +23,11 @@ local PASTE_HEIGHT = 110
 local colors = {error = "|cffff5555", warning = "|cffffb347", info = "|cff9d9d9d"}
 
 local function stepLine(step)
-    local parts = {(step.done and ("|cff7fd77f" .. T("fait") .. "|r · ") or "") .. "|cffe6c066" .. addon.Route.ActionLabel(step.action) .. "|r"}
+    local status = addon.RouteLogic.Status(step)
+    local mark = ""
+    if status == "done" then mark = "|cff7fd77f" .. T(step.doneAhead and "faite en avance" or "fait") .. "|r · "
+    elseif status ~= "todo" then mark = "|cff9d9d9d" .. addon.RouteLogic.Label(status) .. "|r · " end
+    local parts = {mark .. "|cffe6c066" .. addon.Route.ActionLabel(step.action) .. "|r"}
     if step.mapID then
         parts[#parts + 1] = (addon.Zones.Name(step.mapID) or step.zoneName or "?") .. " #" .. step.mapID
     elseif step.zoneName then
@@ -33,7 +37,12 @@ local function stepLine(step)
     if step.level then parts[#parts + 1] = "|cff9d9d9d" .. T("niv. %s", step.level) .. "|r" end
     local line = table.concat(parts, " · ")
     if step.text and step.text ~= "" then line = line .. "\n" .. step.text end
-    if step.quest then line = line .. "  |cff9d9d9d" .. T("(quête %d)", step.quest) .. "|r" end
+    local quests = addon.RouteLogic.QuestList(step)
+    if quests and #quests > 1 then
+        line = line .. "  |cff9d9d9d" .. T("(quêtes %s)", table.concat(quests, ", ")) .. "|r"
+    elseif step.quest then line = line .. "  |cff9d9d9d" .. T("(quête %d)", step.quest) .. "|r" end
+    if step.skipped then line = line .. "  |cff9d9d9d" .. T("passée : %s", step.skipped) .. "|r" end
+    if step.condition then line = line .. "  |cff9d9d9d" .. T("si : %s", step.conditionText or "?") .. "|r" end
     if step.target then line = line .. "  |cff9d9d9d" .. T("cible : %s", step.target) .. "|r" end
     return line
 end
@@ -398,6 +407,28 @@ local function create(parent)
     local askButton = W.Button(frame, T("Demander la suite à l'IA"), function() addon.ShowAskAI() end, 96,
         {icon = W.ActionIcon("talk")})
     askButton:SetPoint("LEFT", goButton, "RIGHT", 6, 0)
+    -- Recherche d'étape (3.0) : un numéro choisit l'étape, un mot cherche la
+    -- suivante qui le contient. / Step search: a number or a word.
+    local search = W.Input(frame, 150, T("N° ou mot à chercher"), nil, function(text)
+        local route = frame.route
+        if not route or text == "" then return end
+        local number = tonumber(text)
+        if number and route.steps[number] then
+            frame.selected = number
+        else
+            local wanted = addon.Import.Normalize(text)
+            local start = frame.selected or 0
+            for offset = 1, #route.steps do
+                local index = (start + offset - 1) % #route.steps + 1
+                local step = route.steps[index]
+                local hay = addon.Import.Normalize((step.text or "") .. " " .. (step.details or "") .. " " .. (step.target or "") .. " " .. (step.zoneName or ""))
+                if hay:find(wanted, 1, true) then frame.selected = index; break end
+            end
+        end
+        render()
+    end)
+    search:SetPoint("LEFT", askButton, "RIGHT", 6, 0)
+    frame.search = search
 
     local startButton = W.Button(frame, T("Démarrer l'itinéraire"), function()
         if not frame.route or #frame.route.steps == 0 then return end

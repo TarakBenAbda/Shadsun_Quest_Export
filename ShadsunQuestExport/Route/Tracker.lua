@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Shadsun Quest Export — Route/Tracker.lua
--- Auteur : Tarak Ben Abda – novembre 2026
+-- Auteur : Tarak Ben Abda – novembre 2026 (sections structurées : décembre 2026)
 -- FR : Cadre de suivi déplaçable et redimensionnable (largeur) : icône de
 --      l'action, étape et niveau, barre de progression, texte complet avec
 --      retour à la ligne (la hauteur suit le texte), zone, coordonnées,
@@ -41,7 +41,7 @@ local function layout()
     base = base + math.ceil(tracker.place:GetStringHeight() or 10) + 2
     if tracker.hint:IsShown() then base = base + math.ceil(tracker.hint:GetStringHeight() or 10) + 2 end
     base = base + 34
-    if tracker.engineRow then base = base + 24 end
+    base = base + 24 -- seconde rangée de boutons / second button row
 
     local lines = tracker.previewLines or {}
     local function previewHeight(count)
@@ -56,6 +56,7 @@ local function layout()
     end
     local userHeight = addon.characterData().trackerHeight
     local count = math.min(#lines, addon.settings().previewCount or 2)
+    if addon.StepView.Prefs().mode == "compact" then count = math.min(count, 1) end
     local height = base + previewHeight(count)
     while type(userHeight) == "number" and count < math.min(#lines, MAX_PREVIEW) do
         local taller = base + previewHeight(count + 1)
@@ -231,6 +232,20 @@ local function create()
     skip:SetPoint("LEFT", done, "RIGHT", 4, 0)
     tracker.skip = skip
 
+    -- Itinéraires personnels (3.0) : menu « Actions… » (passer avec un motif,
+    -- réinitialiser, flèche TomTom, aller à une étape, résumé du donjon) et
+    -- bouton « Messages » (messages de groupe avec vrais liens).
+    -- Personal routes: "Actions..." menu and "Messages" button.
+    local actions = W.Dropdown(tracker, function() return addon.TrackerActions() end,
+        function() return "__none" end, function(value) addon.TrackerAction(value) end, 110,
+        T("Passer avec un motif, réinitialiser l'étape, remettre la flèche, aller à une étape, résumé du donjon."))
+    actions:SetPoint("BOTTOMLEFT", 8, 32)
+    tracker.actions = actions
+    local messages = W.Button(tracker, T("Messages"), function() addon.ShowMessages() end, 70,
+        {small = true, tooltip = T("Messages de groupe (recrutement, une fois groupé, au chef) avec de vrais liens de quêtes.")})
+    messages:SetPoint("BOTTOMRIGHT", -22, 32)
+    tracker.messages = messages
+
     W.ResizeGrip(tracker, MIN_WIDTH, 80, MAX_WIDTH, 700, function(width, height)
         addon.characterData().trackerWidth = width
         addon.characterData().trackerHeight = height
@@ -292,6 +307,10 @@ function addon.UpdateTracker(fromTick)
         tracker.text:SetText(mainText)
         local details = step.details
         local showDetails = details and details ~= "" and addon.settings().showStepDetails ~= false
+        if not route.engine then
+            details = table.concat(addon.StepView.Lines(step, route), "\n")
+            showDetails = details ~= ""
+        end
         tracker.details:SetText(showDetails and details or "")
         tracker.details:SetShown(showDetails and true or false)
         tracker.place:ClearAllPoints()
@@ -299,6 +318,9 @@ function addon.UpdateTracker(fromTick)
         tracker.engineRow = route.engine and true or nil
         tracker.done:SetShown(route.engine and true or false)
         tracker.skip:SetShown(route.engine and true or false)
+        tracker.actions:SetShown(not route.engine)
+        tracker.actions:Refresh()
+        addon.ApplyTrackerStyle()
         -- Aide quand l'étape n'a pas de point précis. / Help when no exact point.
         local hint
         if route.engine and route.review then
@@ -328,7 +350,7 @@ function addon.UpdateTracker(fromTick)
         local index = (route.current or 1) + 1
         while #lines < MAX_PREVIEW and route.steps[index] do
             local nextStep = route.steps[index]
-            if not nextStep.done then
+            if not nextStep.done and not (not route.engine and addon.RouteLogic.Passable(nextStep)) then
                 lines[#lines + 1] = ("%d. %s%s"):format(index, addon.Route.ActionLabel(nextStep.action),
                     (nextStep.text and nextStep.text ~= "") and (" · " .. nextStep.text) or "")
             end
@@ -380,3 +402,64 @@ function addon.ToggleTrackerHidden()
     return data.trackerHidden == true
 end
 
+
+-- -----------------------------------------------------------------------------
+-- Personnalisation (3.0) : taille du texte, opacité, contraste.
+-- Personalisation: font size, opacity, contrast.
+-- -----------------------------------------------------------------------------
+local function setSize(fontString, size)
+    if not fontString.GetFont then return end
+    local path, _, flags = fontString:GetFont()
+    if path then fontString:SetFont(path, size, flags or "") end
+end
+
+function addon.ApplyTrackerStyle()
+    if not tracker then return end
+    local ui = addon.StepView.Prefs()
+    local size = ui.fontSize
+    setSize(tracker.text, size)
+    setSize(tracker.details, size - 1)
+    setSize(tracker.preview, size - 2)
+    setSize(tracker.place, size - 2)
+    local high = ui.contrast == "high"
+    tracker:SetBackdropColor(high and 0 or 0.05, high and 0 or 0.06, high and 0 or 0.08, high and math.max(ui.opacity, 0.95) or ui.opacity)
+    tracker.details:SetTextColor(high and 1 or 0.84, high and 1 or 0.80, high and 1 or 0.68)
+end
+
+-- Menu « Actions… » des itinéraires personnels. / Personal route actions menu.
+local SKIP_REASONS = {already = "Déjà faite autrement", notime = "Pas le temps",
+    unavailable = "Indisponible dans le jeu", group = "Pas de groupe", other = "Autre raison"}
+
+function addon.TrackerActions()
+    local list = {{"__none", T("Actions…")}}
+    for _, key in ipairs({"already", "notime", "unavailable", "group", "other"}) do
+        list[#list + 1] = {"skip:" .. key, T("Passer : %s", T(SKIP_REASONS[key]))}
+    end
+    list[#list + 1] = {"done", T("Marquer faite (à la main)")}
+    list[#list + 1] = {"reset", T("Réinitialiser l'étape")}
+    list[#list + 1] = {"arrow", T("Remettre la flèche TomTom")}
+    list[#list + 1] = {"jump", T("Aller à une étape (liste)")}
+    if addon.Dungeon then
+        list[#list + 1] = {"dungeon", T("Objectifs du donjon")}
+        list[#list + 1] = {"summary", T("Résumé du donjon")}
+    end
+    list[#list + 1] = {"gear", T("Objectifs d'équipement")}
+    return list
+end
+
+function addon.TrackerAction(value)
+    if not value or value == "__none" then return end
+    local nav = addon.Nav
+    local reason = value:match("^skip:(.+)$")
+    if reason then return nav.Skip(T(SKIP_REASONS[reason] or "Autre raison")) end
+    if value == "done" then return nav.Next() end
+    if value == "reset" then return nav.ResetStep() end
+    if value == "arrow" then
+        if addon.ReassertArrow then addon.ReassertArrow() end
+        return nav.Refresh()
+    end
+    if value == "jump" then return addon.ToggleRouteWindow() end
+    if value == "dungeon" and addon.ShowDungeon then return addon.ShowDungeon() end
+    if value == "summary" and addon.ShowDungeonSummary then return addon.ShowDungeonSummary() end
+    if value == "gear" and addon.ShowGearGoals then return addon.ShowGearGoals() end
+end

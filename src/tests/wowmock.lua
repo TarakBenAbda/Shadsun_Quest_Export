@@ -38,7 +38,7 @@ local SLIDER = addAll({}, { "SetOrientation", "SetMinMaxValues", "GetMinMaxValue
     "SetValueStep", "SetObeyStepOnDrag", "SetThumbTexture", "GetThumbTexture" })
 local SCROLL = addAll({}, { "SetScrollChild", "GetVerticalScroll", "SetVerticalScroll", "GetVerticalScrollRange", "UpdateScrollChildRect" })
 local FONTSTRING = addAll({}, { "SetText", "GetText", "SetJustifyH", "SetJustifyV", "SetWordWrap", "SetSpacing",
-    "SetTextColor", "SetFontObject", "GetStringWidth", "SetDrawLayer", "GetStringHeight" })
+    "SetTextColor", "SetFontObject", "GetStringWidth", "SetDrawLayer", "GetStringHeight", "SetFont", "GetFont" })
 local TEXTURE = addAll({}, { "SetTexture", "SetColorTexture", "SetTexCoord", "SetVertexColor", "GetVertexColor", "SetBlendMode", "SetDrawLayer", "SetRotation", "AddMaskTexture" })
 local TOOLTIP = addAll({}, { "SetOwner", "AddLine", "AddDoubleLine", "ClearLines", "SetText", "NumLines", "SetItemByID",
     "SetHyperlink", "GetItem", "IsOwned", "GetPrimaryTooltipData", "GetPrimaryTooltipInfo", "RefreshData", "SetMinimumWidth" })
@@ -195,6 +195,8 @@ function Widget:SetWordWrap() end
 function Widget:SetSpacing() end
 function Widget:SetTextColor() end
 function Widget:SetFontObject() end
+function Widget:SetFont(path, size, flags) self.__font = {path, size, flags}; return true end
+function Widget:GetFont() local f = self.__font or {"Fonts\\FRIZQT__.TTF", 12, ""}; return f[1], f[2], f[3] end
 -- Largeur approximative : 6,5 px par caractère (police GameFontNormal).
 -- Approximate width: 6.5 px per character.
 function Widget:GetStringWidth()
