@@ -34,6 +34,9 @@ jobs:
       - name: Moteur 2.0 (client simulé)
         working-directory: src/tests
         run: lua5.1 run_engine_tests.lua | tee resultats_moteur.txt
+      - name: Version 3.0 (client simulé)
+        working-directory: src/tests
+        run: lua5.1 run_v3_tests.lua | tee resultats_v3.txt
       - name: Outils hors jeu, registre, fichiers IA
         run: |
           python3 src/tests/test_tools.py

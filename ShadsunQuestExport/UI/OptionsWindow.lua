@@ -148,6 +148,47 @@ local function build(parent)
         T("Coordonnées pas encore vérifiées dans le jeu : valider l'étape en arrivant (comme RestedXP) ou attendre ton clic sur « Fait »."))
     arrival:SetPoint("LEFT", arrivalLabel, "RIGHT", 8, 0)
 
+    -- Affichage du cadre (3.0), enregistré par personnage. / Tracker display (per character).
+    section(T("Affichage du cadre (par personnage)"), right, -344)
+    local function prefs() return addon.StepView.Prefs() end
+    local function apply() addon.UpdateTracker() end
+    local modeBox = W.Dropdown(parent, {{"detailed", T("Détaillé")}, {"compact", T("Compact")}},
+        function() return prefs().mode end, function(value) prefs().mode = value; apply() end, 100,
+        T("Compact : étape, objectifs et avertissements seulement."))
+    modeBox:SetPoint("TOPLEFT", right, -364)
+    local sizes = {}
+    for size = 10, 16 do sizes[#sizes + 1] = {size, T("Texte %d", size)} end
+    local sizeBox = W.Dropdown(parent, sizes, function() return prefs().fontSize end,
+        function(value) prefs().fontSize = value; apply() end, 80)
+    sizeBox:SetPoint("LEFT", modeBox, "RIGHT", 4, 0)
+    local sectionsBox = W.Dropdown(parent, function()
+        local list = {{"__none", T("Sections…")}}
+        for _, entry in ipairs(addon.StepView.SECTIONS) do
+            list[#list + 1] = {entry[1], (prefs().hidden[entry[1]] and "[ ] " or "[x] ") .. T(entry[2])}
+        end
+        return list
+    end, function() return "__none" end, function(value)
+        if value == "__none" then return end
+        prefs().hidden[value] = not prefs().hidden[value] or nil
+        apply()
+    end, 120, T("Cocher ou décocher les sections affichées sous l'étape."))
+    sectionsBox:SetPoint("LEFT", sizeBox, "RIGHT", 4, 0)
+    local opacities = {}
+    for _, value in ipairs({0.4, 0.6, 0.75, 0.88, 1}) do opacities[#opacities + 1] = {value, T("Opacité %d %%", math.floor(value * 100 + 0.5))} end
+    local opacityBox = W.Dropdown(parent, opacities, function() return prefs().opacity end,
+        function(value) prefs().opacity = value; apply() end, 120)
+    opacityBox:SetPoint("TOPLEFT", right, -390)
+    local contrastBox = W.Dropdown(parent, {{"normal", T("Contraste normal")}, {"high", T("Contraste élevé")}},
+        function() return prefs().contrast end, function(value) prefs().contrast = value; apply() end, 130)
+    contrastBox:SetPoint("LEFT", opacityBox, "RIGHT", 4, 0)
+
+    section(T("Donjons"), right, -424)
+    check(T("Mode donjon (objectifs et morts de boss)"), T("Lit le journal de combat seulement dans une instance, sans aucune action."),
+        "dungeonMode", right, -444, true, function() addon.Dungeon.UpdateEvents() end)
+    check(T("Alertes discrètes dans le chat"), T("Boss tué mais objet absent, quête prête, objectifs obligatoires manqués."),
+        "dungeonAlerts", right, -468, true)
+    check(T("Résumé du donjon à la sortie"), nil, "dungeonSummaryAuto", right, -492, true)
+
     local note = parent:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     note:SetPoint("BOTTOMLEFT", left, 18)
     note:SetPoint("BOTTOMRIGHT", -16, 18)

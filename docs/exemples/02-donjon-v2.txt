@@ -1,0 +1,12 @@
+#SQE-ITINERAIRE v2
+titre: Pic Blackrock - commande de Main-Noire (niv. 55-60)
+@donjon lbrs | nom: Lower Blackrock Spire | aile: Entrée
+@objectif lbrs | Ramasser l'ordre de Main-Noire | boss: Scarshield Quartermaster | verif | note: Objet à ramasser à la main sur le corps
+@objectif lbrs | Blackhand's Command | quete:7761 | opt
+@equipement T0 | objet:16727 | emplacement: Tête | source: Donjon | dungeon: Upper Blackrock Spire | tier: T0 | note: ID d'exemple à vérifier
+@message recruit | LFG LBRS, have {{quest:7761}}, can tank or heal
+@message grouped | Can we please kill Scarshield Quartermaster first for {{quest:7761}}?
+1 | aller | Steppes ardentes #1428 |  | Entrer dans le mont Blackrock | desc:Le mont Blackrock, entre la gorge des Vents brûlants et les Steppes ardentes.
+2 | tuer | Steppes ardentes #1428 |  | Tuer Scarshield Quartermaster | boss: Scarshield Quartermaster | dispo: unconfirmed | conf: low | donjon: lbrs | desc:Présence sur Forever non confirmée : vérifie en jeu.
+3 | ramasser | Steppes ardentes #1428 |  | Ramasser l'ordre de Main-Noire | verif | recruit: LFG LBRS, have {{quest:7761}}
+#FIN

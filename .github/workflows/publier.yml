@@ -44,6 +44,7 @@ jobs:
         run: |
           lua5.1 run_tests.lua
           lua5.1 run_engine_tests.lua
+          lua5.1 run_v3_tests.lua
           sh check_globals.sh
           python3 check_traductions.py
       - name: Outils hors jeu, registre, fichiers IA
@@ -67,7 +68,7 @@ jobs:
           mkdir -p sortie
           zip -q -r -X "sortie/$ZIP" ShadsunQuestExport
           python3 tools/check_zip.py "sortie/$ZIP"
-          cp IA/wow-forever-coach.skill IA/Instructions-ChatGPT-Shadsun-Quest-Export.txt IA/Consigne-IA-Shadsun-Quest-Export.md sortie/
+          cp IA/wow-forever-coach.skill IA/Instructions-ChatGPT-Shadsun-Quest-Export.txt IA/Consigne-IA-Shadsun-Quest-Export.md docs/AI_GUIDE_SPEC.md sortie/
           cd sortie
           python3 - "$V" "$ZIP" <<'PY'
           import hashlib, json, sys
@@ -82,7 +83,7 @@ jobs:
         run: |
           V=$(sed -n 's/^## Version: *//p' ShadsunQuestExport/ShadsunQuestExport.toc | tr -d '\r')
           awk 'NR>1 && /^## /{n++} n==1{print} n==2{exit}' ShadsunQuestExport/CHANGELOG.md > notes.md
-          printf '\n---\nInstallation : décompressez le zip dans `World of Warcraft\\_forever_\\Interface\\AddOns\\` (dossier `ShadsunQuestExport`), puis relancez le jeu. Fichiers pour les IA : `wow-forever-coach.skill` (Claude), `Instructions-ChatGPT-Shadsun-Quest-Export.txt` (projet ChatGPT), `Consigne-IA-Shadsun-Quest-Export.md` (toute autre IA).\n' >> notes.md
+          printf '\n---\nInstallation : décompressez le zip dans `World of Warcraft\\_forever_\\Interface\\AddOns\\` (dossier `ShadsunQuestExport`), puis relancez le jeu. Fichiers pour les IA : `wow-forever-coach.skill` (Claude), `Instructions-ChatGPT-Shadsun-Quest-Export.txt` (projet ChatGPT), `Consigne-IA-Shadsun-Quest-Export.md` (toute autre IA), `AI_GUIDE_SPEC.md` (spécification à donner en lien à ChatGPT ou Claude).\n' >> notes.md
           if [ -f ShadsunQuestExport/CHANGELOG-EN.md ] && grep -q "^## $V" ShadsunQuestExport/CHANGELOG-EN.md; then
             printf '\n---\n\n### English\n\n' >> notes.md
             awk 'NR>1 && /^## /{n++} n==1{print} n==2{exit}' ShadsunQuestExport/CHANGELOG-EN.md >> notes.md

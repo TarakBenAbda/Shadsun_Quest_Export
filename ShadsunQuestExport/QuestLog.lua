@@ -169,12 +169,20 @@ addon.exportCategories = {
     {"collections", "Montures et jouets", addon.appendCollections, false, "Montures et jouets obtenus, si le client les gère."},
     {"addons", "Addons chargés", addon.appendLoadedAddons, false, "Nom et version des add-ons actifs."},
     {"route", "Itinéraire en cours", addon.appendRoute, true, "Itinéraire actif au format v1, avec l'état de chaque étape."},
+    {"state", "État du guide", addon.appendExportState, true, "Versions de l'add-on et du jeu, guide actif, étapes faites, passées (motifs), conditions non remplies."},
+    {"dungeon", "Donjon", addon.appendDungeonSection, true, "Objectifs du donjon en cours et dernier résumé de donjon."},
+    {"gearGoals", "Objectifs d'équipement", addon.appendGearSection, true, "Ensembles visés (T0, BiS…) : porté, sacs, banque ou manquant."},
+    {"changes", "Changements (Delta)", addon.appendChanges, false, "Quêtes, équipement, objets et étapes changés depuis le dernier export Complet."},
 }
+
+-- Préréglage Delta : contexte minimal + changements. / Delta preset.
+local DELTA = {position = true, route = true, state = true, dungeon = true, changes = true}
 
 function addon.exportSelection(preset)
     local selection = {}
     for _, category in ipairs(addon.exportCategories) do
-        selection[category[1]] = preset == "all" or (preset == "summary" and category[4] == true)
+        selection[category[1]] = (preset == "all" and category[1] ~= "changes") or (preset == "summary" and category[4] == true)
+            or (preset == "delta" and DELTA[category[1]] == true)
     end
     return selection
 end

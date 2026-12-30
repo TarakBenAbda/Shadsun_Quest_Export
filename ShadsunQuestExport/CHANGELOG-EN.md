@@ -1,5 +1,33 @@
 # Changelog — Shadsun Quest Export
 
+## 3.0.0 — December 2026
+"Smart progression" overhaul. Name, folder, commands, SavedVariables, guides and progress are kept; the #SQE-ROUTE v1 format is still read as is.
+
+**Communication and UI (2.4)**
+- Group messages ("Messages" tracker button, `/shadsun messages`): recruitment, once grouped, whisper to the leader. Real quest and item links built in game from `{{quest:ID}}` / `{{item:ID}}` (plain name and a warning when no link is possible). Editable text, preview, copy, insertion into the chat box (party, raid, group leader, detected LookingForGroup channel). The player presses Enter: nothing is sent automatically. Messages of at most 255 characters, links never cut. English messages composed from the dungeon's active quests (turned-in ones excluded, optional ones apart) and wanted T0/T0.5 items, or supplied by the guide.
+- Structured tracker: status, bulleted objectives, quests with their real state, NPCs and bosses, items with icon and real count, warnings, multi-line description (bullets, numbered lists, alerts). "Actions…" menu: skip with a reason, mark done, reset step, restore the TomTom arrow, jump to a step, dungeon objectives and summary, equipment goals.
+- Per-character display: compact or detailed mode, font size, opacity, high contrast, visible sections (Options).
+- Route tab: step search by number or word; status of each step (done, done ahead, skipped and reason, condition).
+
+**Dungeon assistant (2.5)**
+- Dungeon detection (or manual choice), guide objectives or, otherwise, log quests filed under the dungeon name (Questie not required).
+- Live checklist: green done, yellow in progress, red mandatory missing, grey optional, unavailable or ignored. A killed boss never counts as an obtained item. Per objective: Target (prepares the secure button), Quest log, TomTom waypoint, Done (manual confirmation), Ignore; real counters in the tooltip.
+- Discreet, optional alerts: boss killed but item missing, quest ready to turn in, mandatory objectives missed when leaving.
+- Dungeon summary (done, missed, gear obtained, quests to turn in, follow-ups, reasons to go back): on demand and automatically when leaving; the last one is kept in the export.
+
+**Smart progression (3.0)**
+- #SQE-ROUTE v2 format (#SQE-ITINERAIRE v2): several quests per step, separate objectives and warnings, wanted items with counts, bosses, messages, conditions (`if:`), branches and variants, optional and to-verify steps, unconfirmed availability, source confidence, multi-line description (`>` lines), `@dungeon`, `@objective`, `@gear`, `@message` directives.
+- Auto-validation: quests accepted, ready, turned in, items obtained, including steps done ahead. Nothing is validated without observation: unavailable data leaves the step "to check". A step with unconfirmed availability is never validated on its own.
+- Equipment goals (`/shadsun gear`): guide or manual sets (T0, T0.5, BiS, Retribution, Protection…), with link, icon, slot, source, and "equipped", "in bags", "in the bank" (capture date) or "missing".
+- Full, Quick and Delta exports. Full becomes the reference; Delta lists only the changes (quests accepted and turned in, equipment, items obtained, steps), with context for the AI. New categories: Guide state, Dungeon, Equipment goals, Changes (Delta).
+- Checked import: IDs, coordinates, conditions, dungeon references, branches without conditions, unknown fields and directives. A failed import never touches saved guides; imported text is never executed.
+- AI documentation: `docs/AI_GUIDE_SPEC.md` (just give this link to ChatGPT or Claude), importable examples in `docs/exemples/`, format specification, updated Claude and ChatGPT instructions.
+- Offline tests: new `run_v3_tests.lua` suite (simulated client; to be confirmed in game).
+
+**Updating from 2.x**: quit the game, replace the `ShadsunQuestExport` folder with the one from the zip (do not touch the `WTF` folder), restart the game. Guides, progress and settings are kept.
+
+**Known limitations**: tested on a simulated client only, to be confirmed in game (quest links, chat insertion, dungeon and boss detection, item counters). A quest link is only possible when the game knows the quest (often: in the log). The bank is only readable while it is open. The "Target" button only changes out of combat (game rule).
+
 ## 2.3.2 — December 2026
 - Bank: the reagent bag (and any carried bag) is no longer copied into the Bank section. Bank bags are counted after the reagent bag. An older capture that contained it is filtered on export.
 

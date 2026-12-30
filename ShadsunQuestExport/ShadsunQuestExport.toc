@@ -4,7 +4,7 @@
 ## Notes-frFR: Moteur de guides pour WoW Forever (aucun guide inclus : importe tes packs) et export du personnage pour une IA ; suit itinéraires et guides étape par étape. Commande : /shadsun
 ## Author: Shadsun
 ## IconTexture: Interface\AddOns\ShadsunQuestExport\Media\icon
-## Version: 2.3.2
+## Version: 3.0.0
 ## OptionalDeps: QuestieDB, TomTom
 ## SavedVariables: ShadsunQuestExportSettings, ShadsunQuestExportLibrary
 ## SavedVariablesPerCharacter: ShadsunQuestExportTurnIns, ShadsunQuestExportCharacter
@@ -41,6 +41,12 @@ Talents.lua
 QuestHistory.lua
 Route\Zones.lua
 Route\Parser.lua
+Route\Logic.lua
+Comm.lua
+Route\StepView.lua
+Dungeon.lua
+GearGoals.lua
+Delta.lua
 Route\Navigator.lua
 Route\Prompt.lua
 QuestLog.lua
@@ -53,6 +59,9 @@ UI\GuideViews.lua
 UI\AIViews.lua
 UI\ResyncView.lua
 UI\OptionsWindow.lua
+UI\MessagesWindow.lua
+UI\DungeonWindow.lua
+UI\GearWindow.lua
 Route\Tracker.lua
 Route\MapOverlay.lua
 Route\Target.lua

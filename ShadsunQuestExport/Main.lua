@@ -28,6 +28,8 @@ local function refreshExport(preset, focus, force)
         addon.message(errorMessage)
         return
     end
+    -- L'export Complet devient la référence du Delta. / Full becomes the Delta reference.
+    if preset == "all" then addon.Delta.SetReference() end
     addon.ShowExport(exportText, selection, refreshExport, focus, lineCount)
 end
 addon.refreshExport = refreshExport
@@ -37,7 +39,7 @@ function addon.ShowDiagnostic()
 end
 
 local function help()
-    return T("Commandes : /shadsun export · resume · complet · route · guides · importer · fait · passer · realigner · ia · patch · suite · suivant · precedent · pause · stop · consigne · reset · options · lang fr|en|auto · diag")
+    return T("Commandes : /shadsun export · resume · complet · route · guides · importer · fait · passer · realigner · ia · patch · suite · donjon · bilan · equipement · messages · suivant · precedent · pause · stop · consigne · reset · options · lang fr|en|auto · diag")
 end
 
 -- Minuscules (y compris « É »), puis « é », « è », « ê » → « e ».
@@ -57,6 +59,8 @@ SlashCmdList.SHADSUNQUESTEXPORT = function(input)
         refreshExport("summary", true, true)
     elseif command == "complet" or command == "tout" or command == "historique" or command == "all" then
         refreshExport("all", true, true)
+    elseif command == "delta" then
+        refreshExport("delta", true, true)
     elseif command == "diag" then
         addon.ShowDiagnostic()
     elseif command == "route" or command == "itineraire" then
@@ -103,6 +107,14 @@ SlashCmdList.SHADSUNQUESTEXPORT = function(input)
         addon.ShowGuidesView("patches")
     elseif command == "ia" or command == "ai" then
         if addon.ShowAIExport then addon.ShowAIExport("whereAmI", "quick") end
+    elseif command == "donjon" or command == "dungeon" then
+        addon.ShowDungeon()
+    elseif command == "bilan" or command == "recap" then
+        addon.ShowDungeonSummary()
+    elseif command == "equipement" or command == "gear" then
+        addon.ShowGearGoals()
+    elseif command == "messages" or command == "msg" then
+        addon.ShowMessages()
     elseif command == "suite" or command == "ask" then
         addon.ShowAskAI()
     elseif command == "lang" or command == "langue" then
@@ -183,6 +195,7 @@ local handlers = {
         later(0.3, nil, function()
             questLogPending = false
             addon.Nav.OnQuestEvent("QUEST_LOG_UPDATE")
+            addon.Dungeon.OnQuestLog()
         end)
     end,
     TAXIMAP_OPENED = function()
@@ -194,8 +207,11 @@ local handlers = {
     ZONE_CHANGED_NEW_AREA = function()
         addon.Nav.OnZoneChanged()
         addon.GuideRuntime.OnEvent("ZONE_CHANGED_NEW_AREA")
+        addon.Dungeon.OnZone()
         addon.UpdateTracker()
     end,
+    -- Entrée ou sortie d'instance (chargement). / Instance enter or leave.
+    PLAYER_ENTERING_WORLD = function() addon.Dungeon.OnZone() end,
     PLAYER_REGEN_DISABLED = function() addon.UpdateTracker() end,
     PLAYER_REGEN_ENABLED = function()
         addon.OnCombatEnded()
@@ -204,7 +220,9 @@ local handlers = {
     -- Moteur 2.0 : réévaluation regroupée du seul guide actif.
     BAG_UPDATE_DELAYED = function()
         addon.Bank.OnChanged()
-        addon.GuideRuntime.OnEvent("BAG_UPDATE_DELAYED")
+        addon.Nav.OnQuestEvent("BAG_UPDATE_DELAYED")
+        addon.Dungeon.Refresh()
+        if addon.GearGoals then addon.GearGoals.Refresh() end
     end,
     -- Banque : contenu lisible seulement quand elle est ouverte. / Bank readable only while open.
     BANKFRAME_OPENED = function() addon.Bank.OnOpened() end,

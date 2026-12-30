@@ -2,10 +2,10 @@
 -- Shadsun Quest Export — Route/Prompt.lua
 -- Auteur : Tarak Ben Abda – novembre 2026
 -- FR : Consigne à coller avant une question à une IA (ChatGPT, Claude…) pour
---      qu'elle lise l'export et réponde avec un itinéraire au format v1.
+--      qu'elle lise l'export et réponde avec un itinéraire au format v2 (3.0).
 --      Même contenu que la skill Claude, en version courte.
 -- EN : Instruction to paste before asking an AI, so it reads the export and
---      answers with a v1 route. Short version of the Claude skill.
+--      answers with a v2 route (3.0). Short version of the Claude skill.
 -- =============================================================================
 
 local _, addon = ...
@@ -20,7 +20,7 @@ Règles :
 3. Écris les noms de zones comme dans l'export, suivis du numéro de carte (#1234).
 4. Pour un itinéraire, réponds avec un bloc dans ce format exact, une étape par ligne :
 
-#SQE-ITINERAIRE v1
+#SQE-ITINERAIRE v2
 titre: <Zone principale> - <but> (niv. <min>-<max>)
 1 | <action> | <Zone> #<carte> | <x y> | niv:<niveau> | <étape courte> | desc:<description détaillée> | quete:<ID> | cible:<nom du PNJ ou du monstre> | source:<questie|export|web|estimé>
 #FIN
@@ -30,6 +30,7 @@ Les coordonnées (x y, de 0 à 100, point décimal), niv:, desc:, quete:, cible:
 Changement de zone : une étape à part (vol, bateau, foyer) dont la zone est la DESTINATION, sans coordonnées. L'add-on dirige la flèche vers le maître de vol le plus proche et passe à l'étape suivante en arrivant dans cette zone.
 La ligne titre: est obligatoire : c'est le nom du guide dans l'add-on. Forme : zone principale, tiret, but en quelques mots, niveaux entre parenthèses (exemple : « Rives Claires - fin des quêtes en cours (niv. 39-40) »). Moins de 60 caractères, unique pour chaque itinéraire.
 N'utilise pas de flèches ni de symboles spéciaux (→, ≈, emoji) : écris « vers ».
+Format v2 (facultatif) : quetes:ID, ID (plusieurs quêtes) · objets:ID, IDx2 · boss: · obj: · attention: · si:class:PALADIN & niv>=30 · branche:groupe/variante · opt (facultative) · verif (à confirmer à la main) · dispo:unconfirmed (non confirmé sur Forever) · recruit:/grouped:/whisper: (messages anglais, quêtes en {{quest:ID}}, jamais de lien brut) · lignes « > » pour une description sur plusieurs lignes. N'invente jamais une validation. Spécification complète : https://github.com/TarakBenAbda/Shadsun_Quest_Export/blob/main/docs/AI_GUIDE_SPEC.md
 
 Ma question :]]
 
@@ -43,7 +44,7 @@ Rules:
 3. Write zone names as in the export, followed by the map number (#1234).
 4. For a route, answer with a block in this exact format, one step per line:
 
-#SQE-ROUTE v1
+#SQE-ROUTE v2
 title: <Main zone> - <goal> (lvl <min>-<max>)
 1 | <action> | <Zone> #<map> | <x y> | lvl:<level> | <short step> | desc:<detailed description> | quest:<ID> | target:<NPC or creature name> | source:<questie|export|web|estimate>
 #END
@@ -53,6 +54,7 @@ Coordinates (x y, 0 to 100, dot decimal), lvl:, desc:, quest:, target: and sourc
 Zone change: its own step (fly, boat, hearth) whose zone is the DESTINATION, without coordinates. The add-on points the arrow to the nearest flight master and moves on when you arrive in that zone.
 The title: line is required: it becomes the guide name in the add-on. Form: main zone, dash, goal in a few words, levels in brackets (example: "Riverglades - finish current quests (lvl 39-40)"). Under 60 characters, unique for each route.
 Do not use arrows or special symbols (→, ≈, emoji): write "to".
+v2 format (optional): quests:ID, ID (several quests) · items:ID, IDx2 · boss: · obj: · warn: · if:class:PALADIN & lvl>=30 · branch:group/variant · opt (optional) · verify (confirm manually) · avail:unconfirmed (not confirmed on Forever) · recruit:/grouped:/whisper: (English messages, quests as {{quest:ID}}, never raw links) · "> " lines for a multi-line description. Never invent a validation. Full specification: https://github.com/TarakBenAbda/Shadsun_Quest_Export/blob/main/docs/AI_GUIDE_SPEC.md
 
 My question:]]
 
@@ -74,8 +76,8 @@ function addon.ShowAskAI()
     local exportText = addon.BuildExport(addon.version, selection, true)
     if not exportText then return end
     local question = addon.Nav.Active()
-        and addon.T("Ma question : où en suis-je dans mon itinéraire et que dois-je faire ensuite ? Propose la suite au format #SQE-ITINERAIRE v1.")
-        or addon.T("Ma question : que me conseilles-tu de faire maintenant ? Propose un itinéraire au format #SQE-ITINERAIRE v1.")
+        and addon.T("Ma question : où en suis-je dans mon itinéraire et que dois-je faire ensuite ? Propose la suite au format #SQE-ITINERAIRE v2.")
+        or addon.T("Ma question : que me conseilles-tu de faire maintenant ? Propose un itinéraire au format #SQE-ITINERAIRE v2.")
     local text = addon.PromptText(true) .. "\n\n=== EXPORT ===\n" .. exportText .. "\n\n" .. question
     addon.ShowText(text, addon.T("Demander la suite : tout est sélectionné. Ctrl+C, colle dans ton IA, modifie la question à la fin si besoin."), nil, true)
 end

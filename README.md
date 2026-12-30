@@ -10,9 +10,12 @@ Created by Shadsun (Tarak Ben Abda).
 
 ## What the add-on does
 
-- **Character export**: active quests (with QuestieDB positions, quest level, turn-in NPC), quest history, position and hearthstone, flight points, professions, talents, gear, stats, bags, reputations, mounts, action bars, macros and more. 21 categories to tick, presets, token estimate, one click to select the text.
+- **Character export**: active quests (with QuestieDB positions, quest level, turn-in NPC), quest history, position and hearthstone, flight points, professions, talents, gear, stats, bags, reputations, mounts, action bars, macros and more. 25 categories to tick, Full / Quick / Delta modes (Delta: only what changed since the last Full export), token estimate, one click to select the text.
 - **Ask the AI**: "Ask the AI what's next" builds a ready-to-paste message (instructions + export + current route).
-- **Routes**: paste the route block written by the AI (`#SQE-ROUTE v1` or `#SQE-ITINERAIRE v1`). The add-on checks it, fills missing coordinates with QuestieDB, then guides you step by step: TomTom arrow (or the game's own waypoint), automatic step advance on arrival, quest accepted or turned in, zone change after a flight or a boat.
+- **Smart progression (3.0)**: `#SQE-ROUTE v2` routes with several quests per step, wanted items, conditions, class or spec variants, optional and to-verify steps, unconfirmed availability, multi-line descriptions; auto-validation of quests and items, including steps done ahead; nothing is validated without observation.
+- **Group messages (3.0)**: recruitment, once grouped and leader whisper with real in-game quest links, edited by you and placed in the chat box; you press Enter (never sent automatically).
+- **Dungeon assistant (3.0)**: live checklist (a killed boss is never an obtained item), discreet alerts, run summary when leaving. **Equipment goals**: T0, T0.5, BiS sets with equipped / bags / bank / missing status.
+- **Routes**: paste the route block written by the AI (`#SQE-ROUTE v2`, `v1` or `#SQE-ITINERAIRE`). The add-on checks it, fills missing coordinates with QuestieDB, then guides you step by step: TomTom arrow (or the game's own waypoint), automatic step advance on arrival, quest accepted or turned in, zone change after a flight or a boat.
 - **Guide engine (2.0)**: uncapped library with folders, search and filters; import of native guide packs (`#SQE-GUIDE-PACK v1`) by paste, in fragments if needed; multi-action steps, precise quest objectives, prerequisites, parallel and optional objectives, bounded loops, transitions; nothing is assumed when data is unknown. **No guide ships with the add-on.**
 - **AI loop (2.0)**: contextual export `#SQE-EXPORT v2`, reversible AI patches `#SQE-GUIDE-PATCH v1` with local validation, preview, undo and rollback.
 - **Realignment (2.0)**: factual gaps (zone, hearthstone, missing quest, level…), three ranked resume options with an explained score, catch-up route through verified links only.
@@ -22,6 +25,8 @@ Created by Shadsun (Tarak Ben Abda).
 - QuestieDB and TomTom are optional but strongly recommended.
 
 ## Installation
+
+Updating from 2.x: quit the game, replace the `ShadsunQuestExport` folder (do not touch `WTF`): guides, progress and settings are kept.
 
 1. Download the latest version from the **[releases page](https://github.com/TarakBenAbda/Shadsun_Quest_Export/releases/latest)**: `Shadsun_Quest_Export_vX.Y.Z_WoW_Forever.zip`.
 2. Unzip it into `World of Warcraft\_forever_\Interface\AddOns\` (you must get a `ShadsunQuestExport` folder there).
@@ -35,9 +40,11 @@ The [`IA`](IA) folder holds one file per kind of AI (French text; the AI answers
 - **ChatGPT**: [`Instructions-ChatGPT-Shadsun-Quest-Export.txt`](IA/Instructions-ChatGPT-Shadsun-Quest-Export.txt), to paste into a ChatGPT project's instructions.
 - **Any other AI**: [`Consigne-IA-Shadsun-Quest-Export.md`](IA/Consigne-IA-Shadsun-Quest-Export.md), to paste at the start of the conversation or into its custom instructions. The "AI instructions" button in the add-on gives a shorter version.
 
+**The simplest way:** give your AI this link: <https://github.com/TarakBenAbda/Shadsun_Quest_Export/blob/main/docs/AI_GUIDE_SPEC.md> (full v2 format, dungeons, messages, gear, importable examples).
+
 These files are also attached to every release.
 
-Documentation: [user guide](docs/USER-GUIDE.md) · [data contract](docs/CONTRACT-v1.md) · [registry](docs/REGISTRY-v1.md) · [protected file import](docs/PROTECTED-FILE-IMPORT.md) · [schemas](schemas) · [changelog](ShadsunQuestExport/CHANGELOG-EN.md).
+Documentation: [AI guide specification](docs/AI_GUIDE_SPEC.md) · [route format v2](docs/FORMAT-ITINERAIRE-v2.md) · [examples](docs/exemples) · [user guide](docs/USER-GUIDE.md) · [data contract](docs/CONTRACT-v1.md) · [registry](docs/REGISTRY-v1.md) · [protected file import](docs/PROTECTED-FILE-IMPORT.md) · [schemas](schemas) · [changelog](ShadsunQuestExport/CHANGELOG-EN.md).
 
 Report a problem: open an [issue](https://github.com/TarakBenAbda/Shadsun_Quest_Export/issues) with a screenshot and, if possible, the output of `/shadsun diag`.
 
@@ -59,9 +66,12 @@ Créé par Shadsun (Tarak Ben Abda).
   - quêtes actives, avec positions QuestieDB, niveau de quête et PNJ à qui rendre ;
   - historique des quêtes, position et pierre de foyer, points de vol ;
   - métiers, talents, équipement, statistiques, sacs, réputations, montures, barres d'action, macros, etc.
-  - 21 catégories à cocher, préréglages, estimation du nombre de jetons, sélection du texte en un clic.
+  - 25 catégories à cocher, modes Complet / Rapide / Delta (Delta : seulement ce qui a changé depuis le dernier export Complet), estimation du nombre de jetons, sélection du texte en un clic.
 - **Demander la suite à l'IA** : un message prêt à coller (consigne + export + itinéraire en cours).
-- **Itinéraires** : colle le bloc écrit par l'IA (`#SQE-ITINERAIRE v1` ou `#SQE-ROUTE v1`). L'add-on le vérifie, complète les coordonnées manquantes avec QuestieDB, puis te guide étape par étape :
+- **Progression intelligente (3.0)** : itinéraires `#SQE-ITINERAIRE v2` avec plusieurs quêtes par étape, objets voulus, conditions, variantes de classe ou de spécialisation, étapes facultatives et à vérifier, disponibilité non confirmée, descriptions sur plusieurs lignes ; validation automatique des quêtes et des objets, y compris des étapes faites en avance ; rien n'est validé sans observation.
+- **Messages de groupe (3.0)** : recrutement, une fois groupé et message au chef, avec de vrais liens de quêtes fabriqués dans le jeu, modifiables et placés dans la zone de saisie du chat ; c'est toi qui appuies sur Entrée (jamais d'envoi automatique).
+- **Assistant de donjon (3.0)** : liste vivante (un boss tué ne vaut jamais un objet obtenu), alertes discrètes, résumé à la sortie. **Objectifs d'équipement** : ensembles T0, T0.5, BiS avec l'état porté / sacs / banque / manquant.
+- **Itinéraires** : colle le bloc écrit par l'IA (`#SQE-ITINERAIRE v2`, `v1` ou `#SQE-ROUTE`). L'add-on le vérifie, complète les coordonnées manquantes avec QuestieDB, puis te guide étape par étape :
   - flèche TomTom (ou repère du jeu) ;
   - passage automatique à l'arrivée, à l'acceptation ou à la remise d'une quête ;
   - changement de zone après un vol ou un bateau.
@@ -75,6 +85,8 @@ Créé par Shadsun (Tarak Ben Abda).
 
 ## Installation
 
+Mise à jour depuis la 2.x : quitte le jeu, remplace le dossier `ShadsunQuestExport` (sans toucher à `WTF`) : guides, progression et réglages sont gardés.
+
 1. Télécharge la dernière version sur la **[page des versions](https://github.com/TarakBenAbda/Shadsun_Quest_Export/releases/latest)** : `Shadsun_Quest_Export_vX.Y.Z_WoW_Forever.zip`.
 2. Décompresse-le dans `World of Warcraft\_forever_\Interface\AddOns\` (tu dois obtenir un dossier `ShadsunQuestExport`).
 3. En jeu : `/shadsun`, ou le bouton de la minicarte.
@@ -87,9 +99,11 @@ Le dossier [`IA`](IA) contient un fichier par type d'IA :
 - **ChatGPT** : [`Instructions-ChatGPT-Shadsun-Quest-Export.txt`](IA/Instructions-ChatGPT-Shadsun-Quest-Export.txt), à coller dans les instructions d'un projet ChatGPT.
 - **Toute autre IA** : [`Consigne-IA-Shadsun-Quest-Export.md`](IA/Consigne-IA-Shadsun-Quest-Export.md), à coller au début de la conversation ou dans ses instructions personnalisées. Le bouton « Consigne pour l'IA » de l'add-on en donne une version courte.
 
+**Le plus simple :** donne ce lien à ton IA : <https://github.com/TarakBenAbda/Shadsun_Quest_Export/blob/main/docs/AI_GUIDE_SPEC.md> (format v2 complet, donjons, messages, équipement, exemples importables).
+
 Ces fichiers sont aussi joints à chaque page de version.
 
-Documentation : [guide d'utilisation](docs/GUIDE-UTILISATEUR.md) · [contrat des données](docs/CONTRAT-v1.md) · [registre](docs/REGISTRE-v1.md) · [import de fichiers protégés](docs/IMPORT-FICHIERS-PROTEGES.md) · [schémas](schemas) · [journal des modifications](ShadsunQuestExport/CHANGELOG.md) · [lisez-moi de l'add-on](ShadsunQuestExport/LISEZ-MOI.txt) · [rapport de validation 2.0](docs/RAPPORT-VALIDATION-2.0.md).
+Documentation : [spécification pour les IA](docs/AI_GUIDE_SPEC.md) · [format d'itinéraire v2](docs/FORMAT-ITINERAIRE-v2.md) · [exemples](docs/exemples) · [architecture](docs/ARCHITECTURE.md) · [contribuer](CONTRIBUTING.md) · [publication](docs/PUBLICATION.md) · [guide d'utilisation](docs/GUIDE-UTILISATEUR.md) · [contrat des données](docs/CONTRAT-v1.md) · [registre](docs/REGISTRE-v1.md) · [import de fichiers protégés](docs/IMPORT-FICHIERS-PROTEGES.md) · [schémas](schemas) · [journal des modifications](ShadsunQuestExport/CHANGELOG.md) · [lisez-moi de l'add-on](ShadsunQuestExport/LISEZ-MOI.txt) · [rapport de validation 2.0](docs/RAPPORT-VALIDATION-2.0.md).
 
 Signaler un problème : ouvre un [ticket](https://github.com/TarakBenAbda/Shadsun_Quest_Export/issues) avec une capture d'écran et, si possible, le résultat de `/shadsun diag`.
 
@@ -98,7 +112,7 @@ Licence : GPL v3. Les noms de zones (anglais et français) sont générés à pa
 ## Développement
 
 - Tests hors jeu (client simulé, Lua 5.1 ; ce n'est pas le jeu) :
-  - `cd src/tests && lua5.1 run_tests.lua && lua5.1 run_engine_tests.lua && sh check_globals.sh && python3 check_traductions.py`
+  - `cd src/tests && lua5.1 run_tests.lua && lua5.1 run_engine_tests.lua && lua5.1 run_v3_tests.lua && sh check_globals.sh && python3 check_traductions.py`
   - `python3 src/tests/test_tools.py` (outils Python, parité Lua/Python, schémas, zip)
   - `python3 tools/gen_registry_lua.py --check && python3 tools/gen_schemas.py --check && python3 tools/build_ai_files.py --check`
   Ils tournent aussi sur GitHub à chaque modification, avec le contrôle du zip (`tools/check_zip.py` : moteur seul, aucun pack, aucune fixture).

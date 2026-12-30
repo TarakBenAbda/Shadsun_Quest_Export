@@ -96,6 +96,15 @@ Stratégie (Options > Guides) : **Suivre strictement** (aucune proposition), **P
 - **Description des étapes** : l'étape reste courte ; quand l'itinéraire (`desc:`) ou le guide (`details`) fournit une description, elle s'affiche en dessous. Réglage : Options > « Afficher la description des étapes ».
 - **Banque** : le jeu ne donne son contenu que banque ouverte. Ouvre-la une fois chez un banquier ; ensuite, coche « Banque » dans l'export. La date du relevé est indiquée.
 
+## Version 3.0
+
+- **Cadre de suivi structuré** : statut de l'étape, objectifs, quêtes avec leur état réel, PNJ et boss, objets (icône et compteur réel), avertissements, description sur plusieurs lignes. Menu **Actions…** : passer avec un motif, marquer faite, réinitialiser l'étape, remettre la flèche TomTom, aller à une étape, objectifs et résumé du donjon, objectifs d'équipement. Réglages par personnage dans **Options > Affichage du cadre** (compact ou détaillé, taille du texte, opacité, contraste, sections).
+- **Messages de groupe** (bouton « Messages » ou `/shadsun messages`) : trois messages (recrutement, une fois groupé, au chef). Les quêtes deviennent de vrais liens fabriqués dans le jeu. Modifie le texte, choisis le canal, puis « Insérer dans le chat » : relis et appuie sur Entrée. Rien n'est envoyé tout seul.
+- **Donjon** (`/shadsun donjon`) : détection du donjon ou choix manuel, objectifs du guide ou du journal, couleurs (vert fait, jaune en cours, rouge obligatoire manquant, gris facultatif). Boutons Cibler, Journal, Repère, Fait, Ignorer. Un boss tué ne vaut jamais un objet obtenu. Résumé (`/shadsun bilan`) à la demande et à la sortie. Réglages dans **Options > Donjons**.
+- **Objectifs d'équipement** (`/shadsun equipement`) : ensembles du guide ou ajoutés à la main (ID ou lien), avec l'état porté, sacs, banque (date du relevé) ou manquant.
+- **Exports** : Complet (devient la référence), Rapide, Delta (`/shadsun delta`, seulement les changements depuis le dernier Complet).
+- **Itinéraires v2** : voir [format](FORMAT-ITINERAIRE-v2.md) et [exemples](exemples). L'onglet Itinéraire cherche une étape par numéro ou par mot. Le plus simple pour ton IA : lui donner le lien de la [spécification](AI_GUIDE_SPEC.md).
+
 ## Commandes
 
 `/shadsun guides` · `bibliotheque` · `importer` · `fait` (`fait confirmer`) · `passer [motif]` · `realigner` · `ia` · `patch` · `suivant` · `precedent` · `pause` · `stop` · `diag` · `lang fr|en|auto`.

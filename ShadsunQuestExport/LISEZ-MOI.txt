@@ -1,4 +1,4 @@
-SHADSUN QUEST EXPORT 2.3.2
+SHADSUN QUEST EXPORT 3.0.0
 Créé par Shadsun
 World of Warcraft: Forever 1.60.1 (interface 16001)
 
@@ -6,9 +6,29 @@ INSTALLATION
 1. Quitte WoW. Décompresse le ZIP et remplace le dossier ShadsunQuestExport
    dans World of Warcraft/_forever_/Interface/AddOns.
 2. Garde le dossier WTF pour conserver l'historique et les relevés existants.
-3. Relance WoW. La bannière indique v2.3.2. Tape /shadsun pour l'aide.
+3. Relance WoW. La bannière indique v3.0.0. Tape /shadsun pour l'aide.
    Tes guides existants sont repris automatiquement, sans limite de nombre.
 Facultatif : QuestieDB (positions des quêtes) et TomTom (flèche).
+
+NOUVEAUTÉS 3.0
+- Cadre de suivi : statut, objectifs, quêtes avec leur état réel, boss,
+  objets (icône et compteur), avertissements, description sur plusieurs
+  lignes. Menu « Actions… » (passer avec un motif, réinitialiser, flèche,
+  aller à une étape, donjon, équipement). Bouton « Messages ».
+- Messages de groupe (/shadsun messages) : vrais liens de quêtes, texte
+  modifiable, placé dans la zone de saisie du chat. Tu appuies sur Entrée :
+  rien n'est envoyé tout seul.
+- Donjon (/shadsun donjon, /shadsun bilan) : objectifs colorés, un boss tué
+  ne vaut pas un objet obtenu, résumé à la sortie.
+- Objectifs d'équipement (/shadsun equipement) : porté, sacs, banque, manquant.
+- Export Complet, Rapide, Delta (/shadsun delta) : le Delta ne donne que ce
+  qui a changé depuis le dernier export Complet.
+- Itinéraires #SQE-ITINERAIRE v2 : plusieurs quêtes, objets, conditions,
+  variantes, étapes facultatives et à vérifier. Le v1 reste lu.
+- Pour ton IA : donne-lui le lien
+  https://github.com/TarakBenAbda/Shadsun_Quest_Export/blob/main/docs/AI_GUIDE_SPEC.md
+- Options > Affichage du cadre : compact ou détaillé, taille du texte,
+  opacité, contraste, sections ; Options > Donjons.
 
 FENÊTRE
 Une seule fenêtre à onglets : Export, Itinéraire, Guides, Options. Elle se

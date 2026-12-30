@@ -1,0 +1,10 @@
+#SQE-ITINERAIRE v2
+titre: Rives Claires - fin des quêtes en cours (niv. 39-40)
+1 | tuer | Rives Claires #2548 |  | niv:38-40 | Tuer guerriers et oracles aileron-fangeux | quete:94614 | cible:Guerrier aileron-fangeux, Oracle aileron-fangeux | obj: 8 guerriers | obj: 8 oracles | attention: Les oracles soignent : tue-les en premier
+> Ils patrouillent le long de la rive sud.
+> - Commence par le groupe le plus à l'ouest
+> - Reviens vers le camp en suivant la rive
+2 | ramasser | Rives Claires #2548 |  | niv:39 | Fourrures de Fourre-Suie | quete:94617
+3 | rendre | Rives Claires #2548 |  | Rendre les deux quêtes | quêtes:94614, 94617 | desc:Au camp de bûcherons de Turner, près de la scierie.
+4 | note | Rives Claires #2548 |  | Réparer et vendre | opt | desc:Facultatif si tes sacs ne sont pas pleins.
+#FIN

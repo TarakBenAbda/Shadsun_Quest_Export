@@ -94,6 +94,15 @@ Strategy (Options > Guides): **Follow strictly** (no suggestion), **Suggest a re
 - **Step descriptions**: the step stays short; when the route (`desc:`) or guide (`details`) provides a description, it is shown underneath. Setting: Options > "Show step descriptions".
 - **Bank**: the game only provides its contents while the bank is open. Open it once at a banker, then tick "Bank" in the export. The capture date is shown.
 
+## Version 3.0
+
+- **Structured tracker**: step status, objectives, quests with their real state, NPCs and bosses, items (icon and real count), warnings, multi-line description. **Actions…** menu: skip with a reason, mark done, reset step, restore the TomTom arrow, jump to a step, dungeon objectives and summary, equipment goals. Per-character settings in **Options > Tracker display** (compact or detailed, font size, opacity, contrast, sections).
+- **Group messages** ("Messages" button or `/shadsun messages`): three messages (recruitment, once grouped, to the leader). Quests become real in-game links. Edit the text, pick the channel, then "Insert in chat": check it and press Enter. Nothing is sent on its own.
+- **Dungeon** (`/shadsun dungeon`): dungeon detection or manual choice, guide or quest-log objectives, colours (green done, yellow in progress, red mandatory missing, grey optional). Target, Quest log, Waypoint, Done, Ignore buttons. A killed boss never counts as an obtained item. Summary (`/shadsun recap`) on demand and when leaving. Settings in **Options > Dungeons**.
+- **Equipment goals** (`/shadsun gear`): guide or manual sets (ID or link), with equipped, bags, bank (capture date) or missing status.
+- **Exports**: Full (becomes the reference), Quick, Delta (`/shadsun delta`, only the changes since the last Full).
+- **v2 routes**: see the [format](FORMAT-ITINERAIRE-v2.md) and [examples](exemples). The Route tab finds a step by number or word. Easiest for your AI: give it the [specification](AI_GUIDE_SPEC.md) link.
+
 ## Commands
 
 `/shadsun guides` · `library` · `import` · `done` (`done confirm`) · `skip [reason]` · `realign` · `ai` · `patch` · `next` (`suivant`) · `prev` (`precedent`) · `pause` · `stop` · `diag` · `lang fr|en|auto`.

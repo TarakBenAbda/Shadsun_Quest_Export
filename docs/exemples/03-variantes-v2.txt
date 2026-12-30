@@ -1,0 +1,8 @@
+#SQE-ITINERAIRE v2
+titre: Hurlevent - entraînement selon la classe (niv. 40)
+1 | aller | Hurlevent #1453 |  | Aller à Hurlevent
+2 | entraîner | Hurlevent #1453 |  | Entraîneur de paladin | si: class:PALADIN | branche: classe/paladin | desc:Cathédrale de la Lumière.
+3 | entraîner | Hurlevent #1453 |  | Entraîneur de mage | si: class:MAGE | branche: classe/mage | desc:Quartier des mages.
+4 | note | Hurlevent #1453 |  | Monture si niveau 40 | si: niv>=40 | opt
+5 | note | Hurlevent #1453 |  | Quête déjà rendue ? | si: !done:94614 | desc:Étape affichée seulement si la quête 94614 n'est pas rendue.
+#FIN

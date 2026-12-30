@@ -14,7 +14,7 @@ local T, W = addon.T, addon.W
 local panel
 
 local MARGIN = 16
-local COLUMNS, ROWS = 3, 8
+local COLUMNS, ROWS = 3, 9
 
 local function build(parent, refresh)
     panel = parent
@@ -31,10 +31,15 @@ local function build(parent, refresh)
 
     local none = W.Button(parent, T("Aucun"), function() refresh("none") end, 64)
     none:SetPoint("TOPRIGHT", -MARGIN, -10)
-    local all = W.Button(parent, T("Tout"), function() refresh("all", true) end, 64)
+    local all = W.Button(parent, T("Complet"), function() refresh("all", true) end, 72,
+        {tooltip = T("Tout cocher. Cet export devient la référence du Delta.")})
     all:SetPoint("RIGHT", none, "LEFT", -6, 0)
-    local summary = W.Button(parent, T("Résumé"), function() refresh("summary", true) end, 72)
+    local summary = W.Button(parent, T("Rapide"), function() refresh("summary", true) end, 72,
+        {tooltip = T("Préréglage court (anciennement Résumé).")})
     summary:SetPoint("RIGHT", all, "LEFT", -6, 0)
+    local delta = W.Button(parent, T("Delta"), function() refresh("delta", true) end, 64,
+        {tooltip = T("Seulement ce qui a changé depuis le dernier export Complet, avec le contexte pour l'IA.")})
+    delta:SetPoint("RIGHT", summary, "LEFT", -6, 0)
 
     local checks = {}
     for index, category in ipairs(addon.exportCategories) do

@@ -32,6 +32,7 @@ local function createMenu(refreshExport, anchor)
         {T("Sélectionner pour copier"), function() refreshExport(nil, true, true) end, "Interface\\Icons\\INV_Misc_Note_01"},
         {T("Préréglage Résumé"), function() refreshExport("summary", true, true) end, "Interface\\Icons\\INV_Misc_Note_01"},
         {T("Tout cocher"), function() refreshExport("all", true, true) end, "Interface\\Icons\\INV_Misc_Note_01"},
+        {T("Export Delta"), function() refreshExport("delta", true, true) end, "Interface\\Icons\\INV_Misc_Note_01"},
         {T("Itinéraire"), function() addon.ShowTab("route") end, W.ActionIcon("go")},
         {T("Guides"), function() addon.ShowTab("guides") end, W.ActionIcon("train")},
         {T("Importer un pack"), function() addon.ShowGuidesView("import") end, W.ActionIcon("loot")},

@@ -1,5 +1,33 @@
 # Journal des modifications — Shadsun Quest Export
 
+## 3.0.0 — décembre 2026
+Refonte « progression intelligente ». Le nom, le dossier, les commandes, les SavedVariables, les guides et la progression sont conservés ; le format #SQE-ITINERAIRE v1 reste lu tel quel.
+
+**Communication et interface (2.4)**
+- Messages de groupe (bouton « Messages » du cadre, `/shadsun messages`) : recrutement, une fois groupé, message au chef. Vrais liens de quêtes et d'objets fabriqués dans le jeu à partir de `{{quest:ID}}` / `{{item:ID}}` (nom en texte simple et avertissement si le lien est impossible). Texte modifiable, aperçu, copie, insertion dans la zone de saisie du chat (groupe, raid, chef du groupe, canal Recherche de groupe détecté). Le joueur appuie lui-même sur Entrée : aucun envoi automatique. Messages de 255 caractères au plus, sans jamais couper un lien. Messages composés en anglais à partir des quêtes actives du donjon (déjà rendues exclues, facultatives à part) et des objets T0/T0.5 visés, ou fournis par le guide.
+- Cadre de suivi structuré : statut, objectifs à puces, quêtes avec leur état réel, PNJ et boss, objets avec icône et compteur réel, avertissements, description multiligne (puces, listes numérotées, alertes). Menu « Actions… » : passer avec un motif, marquer faite, réinitialiser l'étape, remettre la flèche TomTom, aller à une étape, objectifs et résumé du donjon, objectifs d'équipement.
+- Personnalisation par personnage : mode compact ou détaillé, taille du texte, opacité, contraste élevé, sections visibles (Options).
+- Onglet Itinéraire : recherche d'étape par numéro ou par mot ; statut de chaque étape (faite, faite en avance, passée et motif, condition).
+
+**Assistant de donjon (2.5)**
+- Détection du donjon (ou choix manuel), objectifs du guide ou, à défaut, quêtes du journal rangées sous le nom du donjon (Questie non requis).
+- Liste vivante : vert fait, jaune en cours, rouge obligatoire manquant, gris facultatif, indisponible ou ignoré. Un boss tué ne compte jamais comme un objet obtenu. Par objectif : Cibler (prépare le bouton sécurisé), Journal, Repère TomTom, Fait (confirmation à la main), Ignorer ; compteurs réels dans l'infobulle.
+- Alertes discrètes et désactivables : boss tué mais objet absent, quête prête à rendre, objectifs obligatoires manqués en sortant.
+- Résumé du donjon (fait, manqué, équipement obtenu, quêtes à rendre, suites, raisons d'y retourner) : à la demande et automatiquement à la sortie ; le dernier est gardé dans l'export.
+
+**Progression intelligente (3.0)**
+- Format #SQE-ITINERAIRE v2 (#SQE-ROUTE v2) : plusieurs quêtes par étape, objectifs et avertissements séparés, objets voulus avec quantités, boss, messages, conditions (`si:`), branches et variantes, étapes facultatives et à vérifier, disponibilité non confirmée, confiance de la source, description multiligne (lignes `>`), directives `@donjon`, `@objectif`, `@equipement`, `@message`.
+- Validation automatique : quêtes acceptées, prêtes, rendues, objets obtenus, y compris les étapes faites en avance. Rien n'est validé sans observation : une information indisponible laisse l'étape « à vérifier ». Une étape à disponibilité non confirmée n'est jamais validée seule.
+- Objectifs d'équipement (`/shadsun equipement`) : ensembles du guide ou manuels (T0, T0.5, BiS, Vindicte, Protection…), avec lien, icône, emplacement, source, et « porté », « dans les sacs », « à la banque » (date du relevé) ou « manquant ».
+- Exports Complet, Rapide et Delta. Le Complet devient la référence ; le Delta ne liste que les changements (quêtes acceptées et rendues, équipement, objets obtenus, étapes), avec le contexte pour l'IA. Nouvelles catégories : État du guide, Donjon, Objectifs d'équipement, Changements (Delta).
+- Import vérifié : identifiants, coordonnées, conditions, références de donjon, branches sans condition, champs et directives inconnus. Un import en erreur ne touche pas aux guides enregistrés ; le texte importé n'est jamais exécuté.
+- Documentation pour les IA : `docs/AI_GUIDE_SPEC.md` (il suffit de donner ce lien à ChatGPT ou Claude), exemples importables dans `docs/exemples/`, spécification du format, consignes Claude et ChatGPT mises à jour.
+- Tests hors jeu : nouvelle suite `run_v3_tests.lua` (client simulé ; à confirmer en jeu).
+
+**Mise à jour depuis 2.x** : quitte le jeu, remplace le dossier `ShadsunQuestExport` par celui du zip (sans toucher au dossier `WTF`), relance le jeu. Guides, progression et réglages sont gardés.
+
+**Limites connues** : tests sur client simulé seulement, à confirmer en jeu (liens de quêtes, insertion dans le chat, détection des donjons et des boss, compteurs d'objets). Un lien de quête n'est possible que si le jeu connaît la quête (souvent : dans le journal). La banque n'est lisible que quand elle est ouverte. Le bouton « Cibler » ne change qu'hors combat (règle du jeu).
+
 ## 2.3.2 — décembre 2026
 - Banque : le sac de composants (et tout sac porté) n'est plus recopié dans la section Banque. Les sacs de banque sont comptés après le sac de composants. Un ancien relevé qui le contenait est filtré à l'export.
 
