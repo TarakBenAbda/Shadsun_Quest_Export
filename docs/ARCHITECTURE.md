@@ -24,7 +24,7 @@ La 3.0 n'ajoute que des clés facultatives : un fichier 2.x se charge tel quel (
 | `Route/Navigator.lua` | utilise `Logic` : passage automatique, étapes en avance, `Skip` avec motif, `ResetStep` ; événements regroupés (QUEST_ACCEPTED et QUEST_TURNED_IN immédiats, sacs et journal différés) |
 | `Route/StepView.lua` | sections structurées du cadre, préférences d'affichage par personnage |
 | `Comm.lua` | liens (`GetQuestLink`, `C_QuestLog.GetQuestLink`, `GetItemInfo`), jetons `{{quest:ID}}`, découpe 255 caractères sans couper un lien, messages composés, canal Recherche de groupe, insertion via `ChatFrameUtil.OpenChat` ou `ChatFrame_OpenChat` |
-| `Dungeon.lua` | détection (`GetInstanceInfo`), objectifs (guide + journal), état, morts de boss (`ENCOUNTER_END`, `UNIT_DIED` du journal de combat, enregistrés seulement en instance), alertes, résumé, section d'export |
+| `Dungeon.lua` | détection (`GetInstanceInfo`), objectifs (guide + journal), état, morts de boss (`BOSS_KILL`, `ENCOUNTER_END` réussi, enregistrés seulement en instance ; le journal de combat est interdit aux add-ons sur Forever et n'est jamais utilisé), alertes, résumé, section d'export |
 | `GearGoals.lua` | objectifs d'équipement (guide + manuels), état porté / sacs / banque / manquant |
 | `Delta.lua` | instantané de référence, section Changements, section État du guide |
 | `UI/MessagesWindow.lua`, `UI/DungeonWindow.lua`, `UI/GearWindow.lua` | fenêtres correspondantes |
@@ -35,6 +35,7 @@ La 3.0 n'ajoute que des clés facultatives : un fichier 2.x se charge tel quel (
 - **Aucun envoi automatique** : `Comm.Insert` ouvre la zone de saisie avec le texte ; `SendChatMessage` n'est jamais appelé.
 - **Rien d'inventé** : une API absente ou une donnée indisponible donne « inconnu » ; une étape inconnue n'est ni validée ni sautée.
 - **Intégrations facultatives** : TomTom, QuestieDB, `GetQuestLink`, `ChatFrameUtil`, `GetInstanceInfo`, `CombatLogGetCurrentEventInfo` sont détectés à l'usage et appelés sous `pcall` (`addon.read`).
+- **Valeurs secrètes** : sur Forever (moteur récent), certaines API renvoient en instance ou en combat des valeurs illisibles par les add-ons ; `addon.read` les remplace par `nil` (« inconnu »), elles ne sont jamais comparées.
 - **Événements plutôt que scrutation** : seule la minuterie de distance existante (0,5 s) tourne en continu ; le reste réagit aux événements, regroupés.
 - **Erreurs** : interceptées et journalisées (`addon.recordError`, `/shadsun diag`), jamais affichées en erreur Lua.
 

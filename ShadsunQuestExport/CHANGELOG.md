@@ -1,5 +1,10 @@
 # Journal des modifications — Shadsun Quest Export
 
+## 3.0.1 — décembre 2026
+- Correction : en entrant dans un donjon ou un raid, le jeu bloquait l'add-on. Cause : le mode donjon s'inscrivait au journal de combat (COMBAT_LOG_EVENT_UNFILTERED), interdit aux add-ons sur le client Forever. Il n'est plus utilisé : les morts de boss sont lues par BOSS_KILL et ENCOUNTER_END (réussite seulement).
+- Valeurs secrètes (renvoyées par certaines API en instance ou en combat) : remplacées par « inconnu » dans toutes les lectures de l'add-on, jamais comparées.
+- Tests : le client simulé refuse désormais l'inscription au journal de combat, comme le jeu.
+
 ## 3.0.0 — décembre 2026
 Refonte « progression intelligente ». Le nom, le dossier, les commandes, les SavedVariables, les guides et la progression sont conservés ; le format #SQE-ITINERAIRE v1 reste lu tel quel.
 

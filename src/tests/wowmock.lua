@@ -112,7 +112,11 @@ function Widget:SetScript(n, f) self.__scripts[n] = f end
 function Widget:GetScript(n) return self.__scripts[n] end
 function Widget:HookScript(n, f) self.__hooks[n] = self.__hooks[n] or {}; table.insert(self.__hooks[n], f) end
 function Widget:HasScript() return true end
-function Widget:RegisterEvent(e) if M.unknownEvents and M.unknownEvents[e] then error("Attempt to register unknown event \"" .. e .. "\"", 2) end eventFrames[e] = eventFrames[e] or {}; eventFrames[e][self] = true end
+-- Le client Forever (moteur récent) interdit le journal de combat aux add-ons :
+-- l'inscription déclenche ADDON_ACTION_FORBIDDEN. / Forbidden on Forever.
+M.forbiddenEvents = {COMBAT_LOG_EVENT_UNFILTERED = true, COMBAT_LOG_EVENT = true}
+M.forbidden = {}
+function Widget:RegisterEvent(e) if M.forbiddenEvents[e] then M.forbidden[#M.forbidden + 1] = e; error("ADDON_ACTION_FORBIDDEN: RegisterEvent(\"" .. e .. "\")", 2) end if M.unknownEvents and M.unknownEvents[e] then error("Attempt to register unknown event \"" .. e .. "\"", 2) end eventFrames[e] = eventFrames[e] or {}; eventFrames[e][self] = true end
 function Widget:UnregisterEvent(e) if eventFrames[e] then eventFrames[e][self] = nil end end
 function Widget:UnregisterAllEvents() for _, t in pairs(eventFrames) do t[self] = nil end end
 function Widget:SetFrameStrata() end

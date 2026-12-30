@@ -93,7 +93,7 @@ local function questWorld()
     _G.UnitIsPlayer = function() return false end
     local baseName = _G.UnitName
     _G.UnitName = function(unit) if unit == "party1" then return M.leader end return baseName(unit) end
-    _G.CombatLogGetCurrentEventInfo = function() return unpack(M.cleu or {}) end
+    _G.issecretvalue = function(value) return M.secrets ~= nil and M.secrets[value] == true end
 end
 
 local function bootWorld(opts, sv)
@@ -336,14 +336,28 @@ end
 check("Objet pas encore obtenu : en cours", stateOf("Insigne de Scarshield") == "progress")
 check("Quête active : en cours (compteur réel)", stateOf("Rendre Thorium") == "progress")
 check("Boss facultatif : gris", stateOf("Tuer l'ambassadeur") == "optional")
-M.cleu = {0, "UNIT_DIED", false, "", "", 0, 0, "Creature-0", "Scarshield Quartermaster"}
-M.FireEvent("COMBAT_LOG_EVENT_UNFILTERED")
+check("Journal de combat jamais inscrit (interdit sur Forever)", #M.forbidden == 0)
+M.FireEvent("BOSS_KILL", 1234, "Scarshield Quartermaster")
 check("Boss tué ≠ objet obtenu : rouge", stateOf("Insigne de Scarshield") == "missing")
 M.printed = {}
 M.RunTimers()
 local alerted = false
 for _, line in ipairs(M.printed) do if line:find("Scarshield Quartermaster", 1, true) then alerted = true end end
 check("Alerte discrète : boss tué mais objet absent", alerted)
+M.secrets = {["Ambassador Flamelash"] = true}
+M.FireEvent("ENCOUNTER_END", 99, "Ambassador Flamelash", 1, 5, 1)
+check("Nom de boss secret : ignoré, jamais comparé", stateOf("Tuer l'ambassadeur") == "optional" and errors(ns) == 0)
+M.secrets = nil
+M.FireEvent("ENCOUNTER_END", 99, "Ambassador Flamelash", 1, 5, 0)
+check("Rencontre perdue (ENCOUNTER_END échec) : boss pas compté", stateOf("Tuer l'ambassadeur") == "optional")
+M.FireEvent("ENCOUNTER_END", 99, "Ambassador Flamelash", 1, 5, 1)
+check("Rencontre réussie (ENCOUNTER_END) : boss tué", stateOf("Tuer l'ambassadeur") == "done")
+M.secrets = {[2]= true}
+local savedLevel = _G.UnitLevel
+_G.UnitLevel = function() return 2 end
+check("Valeur secrète (niveau) : condition « à vérifier », sans erreur", ns.RouteLogic.Eval({{kind = "level", op = ">=", value = 1}}) == nil)
+_G.UnitLevel = savedLevel
+M.secrets = nil
 M.bags[12345] = 1
 check("Objet ramassé : vert", stateOf("Insigne de Scarshield") == "done")
 M.log[4201].ready = true
@@ -356,6 +370,7 @@ ns.settings().dungeonAlerts = false
 M.instanceInfo = nil
 ns.Dungeon.OnZone()
 local last = ns.characterData().lastDungeonSummary
+check("Aucune action interdite en instance", #M.forbidden == 0)
 check("Sortie du donjon : résumé gardé et ouvert tout seul", last and last.name == "Blackrock Depths" and ns.DungeonSummaryFrame() and ns.DungeonSummaryFrame():IsShown())
 check("Résumé : quête à rendre, équipement obtenu", #last.turnIn == 1 and #last.gear == 1)
 check("Aucune erreur", errors(ns) == 0, lastError(ns))

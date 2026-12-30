@@ -26,8 +26,22 @@ end
 
 -- Conserve les retours multiples ; une erreur d'API est comptée puis absorbée.
 -- Keeps multiple returns; an API error is counted, then swallowed.
+-- Valeurs secrètes (client Forever, moteur récent : en instance et en combat,
+-- certaines API renvoient des valeurs illisibles par les add-ons) : remplacées
+-- par nil, donc traitées comme « inconnu ». / Secret values become nil.
+local function unsecret(count, ...)
+    local values = {...}
+    for index = 1, count do
+        if issecretvalue(values[index]) then values[index] = nil end
+    end
+    return unpack(values, 1, count)
+end
+
 function addon.result(ok, ...)
-    if ok then return ... end
+    if ok then
+        if type(issecretvalue) == "function" then return unsecret(select("#", ...), ...) end
+        return ...
+    end
     addon.recordError("API", (...))
 end
 

@@ -183,7 +183,7 @@ local function build(parent)
     contrastBox:SetPoint("LEFT", opacityBox, "RIGHT", 4, 0)
 
     section(T("Donjons"), right, -424)
-    check(T("Mode donjon (objectifs et morts de boss)"), T("Lit le journal de combat seulement dans une instance, sans aucune action."),
+    check(T("Mode donjon (objectifs et morts de boss)"), T("Suit les fins de rencontre (BOSS_KILL, ENCOUNTER_END) dans une instance, sans aucune action ni journal de combat."),
         "dungeonMode", right, -444, true, function() addon.Dungeon.UpdateEvents() end)
     check(T("Alertes discrètes dans le chat"), T("Boss tué mais objet absent, quête prête, objectifs obligatoires manqués."),
         "dungeonAlerts", right, -468, true)

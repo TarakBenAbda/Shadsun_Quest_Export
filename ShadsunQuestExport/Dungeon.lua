@@ -9,8 +9,9 @@
 --      - Liste vivante : vert = fait, jaune = en cours, rouge = obligatoire
 --        manquant, gris = facultatif, indisponible ou ignoré. Un boss tué
 --        n'est jamais compté comme un objet obtenu : seul l'inventaire compte.
---      - Morts de boss : ENCOUNTER_END (réussite) et UNIT_DIED du journal de
---        combat, seulement dans l'instance. Lecture seule : aucune action.
+--      - Morts de boss : BOSS_KILL et ENCOUNTER_END (réussite). Le journal de
+--        combat n'est jamais utilisé : sur Forever, son inscription est
+--        interdite aux add-ons et bloquée par le jeu (3.0.1). Lecture seule.
 --      - Alertes discrètes (dans le chat, désactivables) : boss tué mais objet
 --        absent, quête prête à rendre, obligatoire incomplet en sortant.
 --      - Résumé du donjon : fait, manqué, équipement obtenu, quêtes à rendre,
@@ -231,17 +232,6 @@ function D.OnBossKilled(name)
     if C_Timer and C_Timer.After then C_Timer.After(8, check) else check() end
 end
 
-function D.OnCombatLog()
-    if not CombatLogGetCurrentEventInfo then return end
-    local _, subEvent, _, _, _, _, _, _, destName = CombatLogGetCurrentEventInfo()
-    if subEvent ~= "UNIT_DIED" or not destName then return end
-    local current = D.Current()
-    if not current then return end
-    for _, o in ipairs(current.objectives) do
-        if o.boss and norm(o.boss) == norm(destName) then return D.OnBossKilled(destName) end
-    end
-end
-
 function D.OnQuestLog()
     local current = D.Instance() and D.Current()
     if not current then return end
@@ -277,22 +267,29 @@ function D.OnZone()
     D.Refresh()
 end
 
+-- Événements de fin de rencontre, autorisés aux add-ons (jamais le journal de
+-- combat). / Encounter events allowed to add-ons (never the combat log).
 local eventFrame = CreateFrame("Frame")
 eventFrame:SetScript("OnEvent", function(_, event, ...)
     local ok, err = pcall(function(...)
-        if event == "COMBAT_LOG_EVENT_UNFILTERED" then D.OnCombatLog()
+        local name, success
+        if event == "BOSS_KILL" then
+            local _, encounterName = ...
+            name, success = encounterName, true
         elseif event == "ENCOUNTER_END" then
-            local _, name, _, _, success = ...
-            if success == 1 or success == true then D.OnBossKilled(name) end
+            local _, encounterName, _, _, result = ...
+            name, success = encounterName, (result == 1 or result == true)
         end
+        if type(issecretvalue) == "function" and issecretvalue(name) then return end
+        if success and type(name) == "string" and name ~= "" then D.OnBossKilled(name) end
     end, ...)
     if not ok then addon.recordError("Donjon", err) end
 end)
 
--- Journal de combat seulement dans une instance. / Combat log only inside.
+-- Inscrit seulement dans une instance. / Registered only inside an instance.
 function D.UpdateEvents()
     if D.Instance() and addon.settings().dungeonMode ~= false then
-        eventFrame:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
+        eventFrame:RegisterEvent("BOSS_KILL")
         eventFrame:RegisterEvent("ENCOUNTER_END")
     else
         eventFrame:UnregisterAllEvents()

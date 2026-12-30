@@ -1,5 +1,10 @@
 # Changelog — Shadsun Quest Export
 
+## 3.0.1 — December 2026
+- Fix: entering a dungeon or raid made the game block the add-on. Cause: dungeon mode registered the combat log (COMBAT_LOG_EVENT_UNFILTERED), which is forbidden to add-ons on the Forever client. It is no longer used: boss kills are read from BOSS_KILL and ENCOUNTER_END (success only).
+- Secret values (returned by some APIs in instances or in combat): turned into "unknown" in every add-on read, never compared.
+- Tests: the simulated client now refuses combat log registration, like the game.
+
 ## 3.0.0 — December 2026
 "Smart progression" overhaul. Name, folder, commands, SavedVariables, guides and progress are kept; the #SQE-ROUTE v1 format is still read as is.
 
